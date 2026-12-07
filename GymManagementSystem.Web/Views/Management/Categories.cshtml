@@ -1,0 +1,102 @@
+@model GymManagementSystem.Web.ViewModels.CategoriesPageViewModel
+@{
+    ViewData["Title"] = "Product Categories";
+}
+<div class="space-y-4">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">Product Categories</h1>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="vip-alert-success" data-alert>
+            <span>@TempData["Success"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="vip-alert-danger" data-alert>
+            <span>@TempData["Error"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+
+    <div class="vip-card overflow-hidden">
+        <div class="vip-card-header">
+            <h2 class="text-base font-bold text-neutral-900 dark:text-white">Add Category</h2>
+        </div>
+        <div class="p-5">
+            <form asp-action="CreateCategory" method="post" class="grid gap-3 sm:grid-cols-12 sm:items-end">
+                @Html.AntiForgeryToken()
+                <div class="sm:col-span-4">
+                    <label class="vip-label" for="newCategoryName">Name</label>
+                    <input id="newCategoryName" name="Name" class="vip-input" placeholder="Category name" required />
+                </div>
+                <div class="sm:col-span-6">
+                    <label class="vip-label" for="newCategoryDesc">Description</label>
+                    <input id="newCategoryDesc" name="Description" class="vip-input" placeholder="Description (optional)" />
+                </div>
+                <div class="sm:col-span-2">
+                    <button class="vip-btn vip-btn-primary w-full" type="submit">Add</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="vip-card overflow-hidden">
+        <div class="vip-card-header">
+            <h2 class="text-base font-bold text-neutral-900 dark:text-white">Existing Categories</h2>
+        </div>
+        <div class="vip-table-wrap">
+            <table class="vip-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th class="w-40">Status</th>
+                        <th class="w-28 text-right">Update</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Categories.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="py-10 text-center text-neutral-500 dark:text-neutral-400">No categories found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var category in Model.Categories)
+                        {
+                            var formId = $"cat-form-{category.Id}";
+                            <tr>
+                                <td>
+                                    <input name="Name" value="@category.Name" form="@formId" class="vip-input-sm w-full" required />
+                                </td>
+                                <td>
+                                    <input name="Description" value="@category.Description" form="@formId" class="vip-input-sm w-full" />
+                                </td>
+                                <td>
+                                    <select name="IsActive" form="@formId" class="vip-select-sm w-full">
+                                        <option value="true" selected="@category.IsActive">Active</option>
+                                        <option value="false" selected="@(!category.IsActive)">Inactive</option>
+                                    </select>
+                                </td>
+                                <td class="text-right">
+                                    <form id="@formId" asp-action="EditCategory" method="post" class="inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="Id" value="@category.Id" />
+                                        <button type="submit" class="vip-btn-sm vip-btn-outline">Save</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,235 @@
+﻿@model GymManagementSystem.Web.ViewModels.MemberPortalViewModel
+@{
+    ViewData["Title"] = "My Fitness Dashboard";
+}
+<div class="space-y-4">
+    <!-- Welcome Banner -->
+    <div class="rounded-md border border-neutral-800 bg-neutral-950 p-6 text-white shadow-lg sm:p-8">
+        <span class="text-xs font-bold uppercase tracking-widest text-red-500">VIP Member Portal</span>
+        <h1 class="mt-2 text-2xl font-bold sm:text-3xl">Welcome, @Model.Member.FullName</h1>
+        <p class="mt-1 text-sm text-neutral-300">Your fitness journey at VIP Gym, all in one place.</p>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid gap-4 md:grid-cols-3">
+        <div class="vip-card p-5">
+            <div class="vip-stat-label">My Trainer</div>
+            <div class="mt-2 text-lg font-bold text-neutral-900 dark:text-white">@(Model.CurrentTrainer?.FullName ?? "Not assigned")</div>
+            <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Your current training coach</p>
+        </div>
+        <div class="vip-card p-5">
+            <div class="vip-stat-label">Membership Plan</div>
+            <div class="mt-2 text-lg font-bold text-neutral-900 dark:text-white">@(Model.LatestSubscription?.MembershipPlan?.Name ?? "No subscription")</div>
+            <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Status: @(Model.LatestSubscription?.Status.ToString() ?? "N/A")</p>
+            @if (Model.LatestSubscription != null && Model.LatestSubscription.Status == GymManagementSystem.Domain.Enums.SubscriptionStatus.Active)
+            {
+                var pendingFreeze = Model.MyRequests.FirstOrDefault(x => x.SubscriptionId == Model.LatestSubscription.Id && x.Type == GymManagementSystem.Domain.Enums.DeskRequestType.FreezeSubscription && x.Status == GymManagementSystem.Domain.Enums.DeskRequestStatus.Pending);
+                <div class="mt-3 border-t border-neutral-200 pt-3 dark:border-neutral-800">
+                    <div class="text-xs font-semibold text-neutral-700 dark:text-neutral-200 mb-2">Need to freeze?</div>
+                    @if (pendingFreeze != null)
+                    {
+                        <div class="text-xs text-amber-600">Freeze request pending admin review (@pendingFreeze.FreezeDays day(s)).</div>
+                    }
+                    else
+                    {
+                        <form asp-controller="DeskRequests" asp-action="MemberFreezeRequest" method="post" class="flex flex-wrap items-end gap-2">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="subscriptionId" value="@Model.LatestSubscription.Id" />
+                            <div>
+                                <label class="vip-label text-xs">Days</label>
+                                <input type="number" name="freezeDays" min="1" max="365" class="vip-input-sm w-20" required />
+                            </div>
+                            <div class="flex-1 min-w-[140px]">
+                                <label class="vip-label text-xs">Reason (optional)</label>
+                                <input type="text" name="reason" class="vip-input-sm w-full" placeholder="Travel, injury..." />
+                            </div>
+                            <button type="submit" class="vip-btn-sm vip-btn-outline">Ask to Freeze</button>
+                        </form>
+                        <p class="mt-1 text-[11px] text-neutral-500">Request goes to reception/admin for approval. No action is taken until approved.</p>
+                    }
+                </div>
+            }
+            else if (Model.LatestSubscription != null && Model.LatestSubscription.Status == GymManagementSystem.Domain.Enums.SubscriptionStatus.Frozen)
+            {
+                <div class="mt-2 text-xs text-blue-600">Your subscription is currently frozen.</div>
+            }
+        </div>
+        <div class="vip-card p-5">
+            <div class="vip-stat-label">Remaining Sessions</div>
+            <div class="mt-2 text-lg font-bold text-neutral-950 dark:text-white">@(Model.LatestSubscription?.RemainingSessions?.ToString() ?? "N/A")</div>
+            <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">End date: @(Model.LatestSubscription?.EndDate?.ToString("dd MMM yyyy") ?? "N/A")</p>
+        </div>
+    </div>
+
+    <div class="vip-card p-5">
+        <div class="vip-stat-label">Members currently inside the gym</div>
+        <div class="mt-2 text-3xl font-bold text-emerald-600">@Model.CurrentOccupancy</div>
+        <p class="mt-1 text-xs text-neutral-500">Based on check-ins without a recorded check-out</p>
+    </div>
+
+    <!-- Attendance & Training Notes -->
+    <div class="grid gap-6 lg:grid-cols-2">
+        <div class="vip-card overflow-hidden">
+            <div class="vip-card-header">
+                <h2 class="text-base font-bold text-neutral-900 dark:text-white">My Attendance</h2>
+            </div>
+            @if (!Model.Attendance.Any())
+            {
+                <p class="p-6 text-sm text-neutral-500 dark:text-neutral-400">No attendance records yet.</p>
+            }
+            else
+            {
+                <div class="vip-table-wrap">
+                    <table class="vip-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Check In</th>
+                                <th>Check Out</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Attendance)
+                            {
+                                <tr>
+                                    <td>@item.AttendanceDate.ToString("dd MMM yyyy")</td>
+                                    <td>@item.CheckInTime.ToLocalTime().ToString("hh:mm tt")</td>
+                                    <td>
+                                        @if (item.CheckOutTime.HasValue)
+                                        {
+                                            @item.CheckOutTime.Value.ToLocalTime().ToString("hh:mm tt")
+                                        }
+                                        else
+                                        {
+                                            <span class="vip-badge vip-badge-success">Still inside</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="vip-card overflow-hidden">
+            <div class="vip-card-header">
+                <h2 class="text-base font-bold text-neutral-900 dark:text-white">Training Notes</h2>
+            </div>
+            <div class="p-5">
+                @if (!Model.TrainerNotes.Any())
+                {
+                    <p class="text-sm text-neutral-500 dark:text-neutral-400">Your trainer has not added notes yet.</p>
+                }
+                else
+                {
+                    <div class="divide-y divide-neutral-100 dark:divide-neutral-800">
+                        @foreach (var note in Model.TrainerNotes)
+                        {
+                            <div class="py-3.5 first:pt-0 last:pb-0">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-semibold text-neutral-900 dark:text-white">@note.Trainer.FullName</span>
+                                    <span class="text-xs text-neutral-400">@note.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</span>
+                                </div>
+                                <p class="mt-1.5 whitespace-pre-wrap text-sm text-neutral-600 dark:text-neutral-300">@note.Content</p>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+        <div class="vip-card overflow-hidden">
+            <div class="vip-card-header">
+                <h2 class="text-base font-bold text-neutral-900 dark:text-white">My Requests</h2>
+            </div>
+            <div class="p-5">
+                @if (!Model.MyRequests.Any())
+                {
+                    <p class="text-sm text-neutral-500 dark:text-neutral-400">No requests yet. You can ask to freeze your active subscription from the card above.</p>
+                }
+                else
+                {
+                    <div class="space-y-3">
+                        @foreach (var r in Model.MyRequests.Take(10))
+                        {
+                            <div class="rounded border border-neutral-200 p-3 dark:border-neutral-800">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="text-sm font-semibold text-neutral-900 dark:text-white">
+                                        @(r.Type == GymManagementSystem.Domain.Enums.DeskRequestType.FreezeSubscription ? $"Freeze ({r.FreezeDays} day(s))" : $"Discount ({r.DiscountAmount:N2} EGP)")
+                                    </div>
+                                    @switch (r.Status)
+                                    {
+                                        case GymManagementSystem.Domain.Enums.DeskRequestStatus.Pending:
+                                            <span class="vip-badge vip-badge-warning">Pending</span>; break;
+                                        case GymManagementSystem.Domain.Enums.DeskRequestStatus.Approved:
+                                            <span class="vip-badge vip-badge-success">Approved</span>; break;
+                                        default:
+                                            <span class="vip-badge vip-badge-danger">Rejected</span>; break;
+                                    }
+                                </div>
+                                <div class="mt-1 text-xs text-neutral-500">@r.PlanName · @r.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</div>
+                                @if (!string.IsNullOrWhiteSpace(r.Reason)) { <div class="mt-1 text-xs text-neutral-500">Reason: @r.Reason</div> }
+                                @if (!string.IsNullOrWhiteSpace(r.ResolutionNote)) { <div class="mt-1 text-xs text-neutral-500">Admin note: @r.ResolutionNote</div> }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="vip-card overflow-hidden">
+            <div class="vip-card-header">
+                <h2 class="text-base font-bold text-neutral-900 dark:text-white">Injuries / Health Notes</h2>
+            </div>
+            <div class="p-5">
+                @if (!Model.Injuries.Any())
+                {
+                    <p class="text-sm text-neutral-500 dark:text-neutral-400">No injury records.</p>
+                }
+                else
+                {
+                    <div class="space-y-3">
+                        @foreach (var inj in Model.Injuries)
+                        {
+                            <div class="rounded border border-neutral-200 p-3 dark:border-neutral-800">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-sm font-semibold text-neutral-900 dark:text-white">@inj.Description</span>
+                                    <span class="vip-badge @(inj.Status == GymManagementSystem.Domain.Enums.InjuryStatus.Recovered ? "vip-badge-success" : inj.Status == GymManagementSystem.Domain.Enums.InjuryStatus.Recovering ? "vip-badge-warning" : "vip-badge-danger")">@inj.Status</span>
+                                </div>
+                                <div class="mt-1 text-xs text-neutral-500">@inj.InjuryDate.ToLocalTime().ToString("dd MMM yyyy") · @inj.Severity @(inj.TrainerName != null ? "· " + inj.TrainerName : "")</div>
+                                @if (!string.IsNullOrWhiteSpace(inj.TreatmentNotes)) { <div class="mt-1 text-xs text-neutral-600 dark:text-neutral-300">Notes: @inj.TreatmentNotes</div> }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Card -->
+    <div class="vip-card overflow-hidden">
+        <div class="vip-card-header">
+            <h2 class="text-base font-bold text-neutral-900 dark:text-white">My Profile</h2>
+        </div>
+        <div class="grid gap-4 p-5 sm:grid-cols-3">
+            <div>
+                <div class="vip-stat-label">Email</div>
+                <div class="mt-1 font-medium text-neutral-900 dark:text-white">@(Model.Member.Email ?? "-")</div>
+            </div>
+            <div>
+                <div class="vip-stat-label">Phone</div>
+                <div class="mt-1 font-medium text-neutral-900 dark:text-white">@Model.Member.Phone</div>
+            </div>
+            <div>
+                <div class="vip-stat-label">Member Barcode</div>
+                <div class="mt-1"><code class="rounded bg-neutral-100 px-2 py-0.5 text-xs dark:bg-neutral-800">@Model.Member.Barcode</code></div>
+                <div class="vip-stat-label mt-2">Member ID</div><div class="mt-1 text-xs">@Model.Member.Id</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

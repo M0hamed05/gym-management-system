@@ -1,0 +1,747 @@
+@model GymManagementSystem.Web.ViewModels.ManagerOperationsViewModel
+@using GymManagementSystem.Domain.Enums
+@{
+    ViewData["Title"] = "Manager Operations";
+}
+<div class="space-y-4">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">Manager Operations</h1>
+        </div>
+        <a asp-controller="Home" asp-action="Index" class="vip-btn vip-btn-outline">Back to Dashboard</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="vip-alert-success" data-alert>
+            <span>@TempData["Success"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="vip-alert-danger" data-alert>
+            <span>@TempData["Error"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+
+    <!-- Tab Navigation -->
+    <div class="flex gap-1.5 overflow-x-auto rounded-md border border-neutral-200 bg-white p-1.5 dark:border-neutral-800 dark:bg-neutral-900"
+         role="tablist" data-vip-tabs="manager-ops">
+        <button type="button" role="tab" data-tab-target="tab-financials"
+                class="whitespace-nowrap rounded px-4 py-2 text-sm font-semibold transition">Financials</button>
+        <button type="button" role="tab" data-tab-target="tab-pos"
+                class="whitespace-nowrap rounded px-4 py-2 text-sm font-semibold transition">POS &amp; Returns</button>
+        <button type="button" role="tab" data-tab-target="tab-purchases"
+                class="whitespace-nowrap rounded px-4 py-2 text-sm font-semibold transition">Purchases &amp; Suppliers</button>
+        <button type="button" role="tab" data-tab-target="tab-expenses"
+                class="whitespace-nowrap rounded px-4 py-2 text-sm font-semibold transition">Expenses &amp; Cash Shift</button>
+        @if (User.IsInRole("GymManager"))
+        {
+            <button type="button" role="tab" data-tab-target="tab-payroll"
+                    class="whitespace-nowrap rounded px-4 py-2 text-sm font-semibold transition">Employees &amp; Payroll</button>
+        }
+        <button type="button" role="tab" data-tab-target="tab-member-records"
+                class="whitespace-nowrap rounded px-4 py-2 text-sm font-semibold transition">InBody &amp; Injuries</button>
+    </div>
+
+    <!-- TAB 1: FINANCIALS -->
+    <div data-tab-panel="tab-financials">
+        <div class="vip-card overflow-hidden">
+            <div class="vip-card-header">
+                <h2 class="text-base font-bold text-neutral-900 dark:text-white">Financial Overview</h2>
+            </div>
+            <div class="p-5">
+                <form method="get" class="mb-6 grid gap-3 sm:grid-cols-3 sm:items-end">
+                    <div>
+                        <label class="vip-label">From</label>
+                        <input type="date" name="from" class="vip-input" value="@Model.From.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div>
+                        <label class="vip-label">To</label>
+                        <input type="date" name="to" class="vip-input" value="@Model.To.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <button class="vip-btn vip-btn-primary w-full">Apply Date Range</button>
+                </form>
+
+                @if (Model.FinanceSummary != null)
+                {
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        <div class="rounded border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
+                            <div class="vip-stat-label">Subscription Income</div>
+                            <div class="mt-1 text-2xl font-bold text-neutral-900 dark:text-white">@Model.FinanceSummary.SubscriptionIncome.ToString("N2")</div>
+                        </div>
+                        <div class="rounded border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
+                            <div class="vip-stat-label">Sales Income</div>
+                            <div class="mt-1 text-2xl font-bold text-neutral-900 dark:text-white">@Model.FinanceSummary.SalesIncome.ToString("N2")</div>
+                        </div>
+                        <div class="rounded border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
+                            <div class="vip-stat-label">Other Income</div>
+                            <div class="mt-1 text-2xl font-bold text-neutral-900 dark:text-white">@Model.FinanceSummary.OtherIncome.ToString("N2")</div>
+                        </div>
+                        <div class="rounded border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
+                            <div class="vip-stat-label">Total Income</div>
+                            <div class="mt-1 text-2xl font-bold text-emerald-600 dark:text-emerald-400">@Model.FinanceSummary.TotalIncome.ToString("N2")</div>
+                        </div>
+                        <div class="rounded border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
+                            <div class="vip-stat-label">Expenses</div>
+                            <div class="mt-1 text-2xl font-bold text-rose-600 dark:text-rose-400">@Model.FinanceSummary.TotalExpenses.ToString("N2")</div>
+                        </div>
+                        <div class="rounded border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
+                            <div class="vip-stat-label">Net Profit</div>
+                            <div class="mt-1 text-2xl font-bold text-neutral-900 dark:text-white">@Model.FinanceSummary.NetProfit.ToString("N2")</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: POS & RETURNS -->
+    <div data-tab-panel="tab-pos" class="hidden space-y-6">
+        <div class="grid gap-6 lg:grid-cols-2">
+            <div class="vip-card overflow-hidden">
+                <div class="vip-card-header">
+                    <h2 class="text-base font-bold text-neutral-900 dark:text-white">Point of Sale</h2>
+                </div>
+                <div class="p-5">
+                    <form asp-action="CreateSale" method="post" class="space-y-3">
+                        @Html.AntiForgeryToken()
+                        <div>
+                            <label class="vip-label">Customer / Trainee (optional)</label>
+                            <select name="memberId" class="vip-select">
+                                <option value="">Walk-in / not specified</option>
+                                @foreach (var member in Model.Members.Where(m => m.IsActive).OrderBy(m => m.FullName))
+                                {
+                                    <option value="@member.Id">@member.FullName - @member.Phone</option>
+                                }
+                            </select>
+                        </div>
+                        @for (var i = 0; i < 4; i++)
+                        {
+                            <div class="rounded border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-800/40">
+                                <label class="mb-1 block text-xs font-semibold text-neutral-600 dark:text-neutral-400">Product @(i + 1)</label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <select name="productIds" class="vip-select-sm col-span-2">
+                                        <option value="">Select product</option>
+                                        @foreach (var product in Model.Products.Where(p => p.IsActive && p.CurrentStock > 0))
+                                        {
+                                            <option value="@product.Id">@product.Name - @product.SellingPrice.ToString("N2") (Stock: @product.CurrentStock)</option>
+                                        }
+                                    </select>
+                                    <input name="quantities" type="number" min="0" value="0" class="vip-input-sm" placeholder="Qty" />
+                                </div>
+                            </div>
+                        }
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="vip-label">Discount</label>
+                                <input name="discount" type="number" min="0" step="0.01" value="0" class="vip-input" />
+                            </div>
+                            <div>
+                                <label class="vip-label">Paid Amount (Cash)</label>
+                                <input name="paidAmount" type="number" min="0" step="0.01" class="vip-input" required />
+                            </div>
+                        </div>
+                        <button class="vip-btn vip-btn-primary w-full">Create Sale</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="vip-card overflow-hidden">
+                <div class="vip-card-header">
+                    <h2 class="text-base font-bold text-neutral-900 dark:text-white">Sales Returns</h2>
+                </div>
+                <div class="p-5">
+                    <form asp-action="CreateReturn" method="post" class="space-y-3">
+                        @Html.AntiForgeryToken()
+                        <div>
+                            <label class="vip-label">Sold Item</label>
+                            <select name="saleItemId" class="vip-select" required>
+                                <option value="">Select sold item</option>
+                                @foreach (var item in Model.SaleItemOptions)
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                }
+                            </select>
+                        </div>
+                        <div>
+                            <label class="vip-label">Sale ID</label>
+                            <input name="saleId" class="vip-input" placeholder="Enter the sale ID (GUID)" required />
+                            <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Use the Sale ID shown in the Recent Sales table below.</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="vip-label">Quantity</label>
+                                <input name="quantity" type="number" min="1" value="1" class="vip-input" required />
+                            </div>
+                            <div>
+                                <label class="vip-label">Item Condition</label>
+                                <select name="condition" class="vip-select">
+                                    <option value="UnopenedUnused">Unopened / Unused</option>
+                                    <option value="Opened">Opened</option>
+                                    <option value="Used">Used</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="vip-label">Reason</label>
+                            <input name="reason" class="vip-input" placeholder="Optional reason" />
+                        </div>
+                        <button class="vip-btn vip-btn-primary w-full">Record Return</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="vip-card overflow-hidden">
+            <div class="vip-card-header">
+                <h2 class="text-base font-bold text-neutral-900 dark:text-white">Recent Sales</h2>
+            </div>
+            <div class="vip-table-wrap">
+                <table class="vip-table">
+                    <thead>
+                        <tr><th>Invoice</th><th>Date</th><th>Subtotal</th><th>Discount</th><th>Total</th><th>Paid</th><th>Sale ID</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var sale in Model.Sales.OrderByDescending(s => s.SaleDate).Take(20))
+                        {
+                            <tr>
+                                <td class="font-semibold text-neutral-900 dark:text-white">@sale.InvoiceNumber</td>
+                                <td class="whitespace-nowrap">@sale.SaleDate.ToString("g")</td>
+                                <td>@sale.SubTotal.ToString("N2")</td>
+                                <td>@sale.Discount.ToString("N2")</td>
+                                <td class="font-semibold text-neutral-900 dark:text-white">@sale.TotalAmount.ToString("N2")</td>
+                                <td>@sale.PaidAmount.ToString("N2")</td>
+                                <td><code class="rounded bg-neutral-100 px-1.5 py-0.5 text-xs dark:bg-neutral-800">@sale.Id</code></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="vip-card overflow-hidden">
+            <div class="vip-card-header">
+                <h2 class="text-base font-bold text-neutral-900 dark:text-white">Recorded Returns</h2>
+            </div>
+            <div class="vip-table-wrap">
+                <table class="vip-table">
+                    <thead>
+                        <tr><th>Return</th><th>Date</th><th>Sale ID</th><th>Refund</th><th>Reason</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Returns.OrderByDescending(r => r.ReturnDate).Take(20))
+                        {
+                            <tr>
+                                <td class="font-semibold text-neutral-900 dark:text-white">@item.ReturnNumber</td>
+                                <td class="whitespace-nowrap">@item.ReturnDate.ToString("d")</td>
+                                <td><code class="rounded bg-neutral-100 px-1.5 py-0.5 text-xs dark:bg-neutral-800">@item.SaleId</code></td>
+                                <td class="font-semibold">@item.TotalRefundAmount.ToString("N2")</td>
+                                <td>@(item.Reason ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: PURCHASES & SUPPLIERS -->
+    <div data-tab-panel="tab-purchases" class="hidden space-y-6">
+        <div class="grid gap-6 lg:grid-cols-2">
+            <div class="vip-card overflow-hidden">
+                <div class="vip-card-header">
+                    <h2 class="text-base font-bold text-neutral-900 dark:text-white">New Purchase Invoice</h2>
+                </div>
+                <div class="p-5">
+                    <form asp-action="CreatePurchase" method="post" class="space-y-3">
+                        @Html.AntiForgeryToken()
+                        <div>
+                            <label class="vip-label">Supplier</label>
+                            <select name="supplierId" class="vip-select" required>
+                                <option value="">Select supplier</option>
+                                @foreach (var supplier in Model.Suppliers.Where(s => s.IsActive))
+                                {
+                                    <option value="@supplier.Id">@supplier.Name</option>
+                                }
+                            </select>
+                        </div>
+                        @for (var i = 0; i < 4; i++)
+                        {
+                            <div class="rounded border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-800/40">
+                                <label class="mb-1 block text-xs font-semibold text-neutral-600 dark:text-neutral-400">Product @(i + 1)</label>
+                                <select name="productIds" class="vip-select-sm mb-2 w-full">
+                                    <option value="">Select product</option>
+                                    @foreach (var product in Model.Products.Where(p => p.IsActive))
+                                    {
+                                        <option value="@product.Id">@product.Name</option>
+                                    }
+                                </select>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input name="quantities" type="number" min="0" value="0" class="vip-input-sm" placeholder="Quantity" />
+                                    <input name="unitCosts" type="number" min="0" step="0.01" value="0" class="vip-input-sm" placeholder="Unit cost" />
+                                </div>
+                            </div>
+                        }
+                        <div>
+                            <label class="vip-label">Notes</label>
+                            <input name="notes" class="vip-input" />
+                        </div>
+                        <button class="vip-btn vip-btn-primary w-full">Save Purchase Invoice</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="vip-card overflow-hidden">
+                <div class="vip-card-header">
+                    <h2 class="text-base font-bold text-neutral-900 dark:text-white">Suppliers</h2>
+                </div>
+                <div class="space-y-5 p-5">
+                    <form asp-action="CreateSupplier" method="post" class="space-y-3">
+                        @Html.AntiForgeryToken()
+                        <div class="grid gap-2 sm:grid-cols-2">
+                            <input name="Name" class="vip-input" placeholder="Supplier name *" required />
+                            <input name="Phone" class="vip-input" placeholder="Phone" />
+                            <input name="Email" type="email" class="vip-input" placeholder="Email" />
+                            <input name="Address" class="vip-input" placeholder="Address" />
+                        </div>
+                        <button class="vip-btn vip-btn-primary w-full">Add Supplier</button>
+                    </form>
+                    <div class="vip-table-wrap">
+                        <table class="vip-table">
+                            <thead><tr><th>Name</th><th>Phone</th><th>Status</th></tr></thead>
+                            <tbody>
+                                @foreach (var supplier in Model.Suppliers)
+                                {
+                                    <tr>
+                                        <td class="font-semibold text-neutral-900 dark:text-white">@supplier.Name</td>
+                                        <td>@(supplier.Phone ?? "-")</td>
+                                        <td>
+                                            <span class="vip-badge @(supplier.IsActive ? "vip-badge-success" : "vip-badge-neutral")">
+                                                @(supplier.IsActive ? "Active" : "Inactive")
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="vip-card overflow-hidden">
+            <div class="vip-card-header">
+                <h2 class="text-base font-bold text-neutral-900 dark:text-white">Purchase Invoices</h2>
+            </div>
+            <div class="vip-table-wrap">
+                <table class="vip-table">
+                    <thead><tr><th>Invoice</th><th>Supplier</th><th>Date</th><th>Total</th><th>Notes</th></tr></thead>
+                    <tbody>
+                        @foreach (var purchase in Model.Purchases.OrderByDescending(p => p.InvoiceDate).Take(20))
+                        {
+                            <tr>
+                                <td class="font-semibold text-neutral-900 dark:text-white">@purchase.InvoiceNumber</td>
+                                <td>@purchase.SupplierName</td>
+                                <td class="whitespace-nowrap">@purchase.InvoiceDate.ToString("d")</td>
+                                <td class="font-semibold">@purchase.TotalAmount.ToString("N2")</td>
+                                <td>@(purchase.Notes ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: EXPENSES & CASH SHIFT -->
+    <div data-tab-panel="tab-expenses" class="hidden space-y-6">
+        <div class="grid gap-6 lg:grid-cols-2">
+            <div class="vip-card overflow-hidden">
+                <div class="vip-card-header">
+                    <h2 class="text-base font-bold text-neutral-900 dark:text-white">Record Expense</h2>
+                </div>
+                <div class="p-5">
+                    <form asp-action="CreateExpense" method="post" class="space-y-3">
+                        @Html.AntiForgeryToken()
+                        <div>
+                            <label class="vip-label">Category</label>
+                            <input name="Category" class="vip-input" placeholder="e.g. Utilities, Maintenance" required />
+                        </div>
+                        <div>
+                            <label class="vip-label">Description</label>
+                            <input name="Description" class="vip-input" placeholder="Expense description" required />
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="vip-label">Amount</label>
+                                <input name="Amount" type="number" min="0.01" step="0.01" class="vip-input" required />
+                            </div>
+                            <div>
+                                <label class="vip-label">Paid To</label>
+                                <input name="PaidTo" class="vip-input" placeholder="Recipient" />
+                            </div>
+                        </div>
+                        <div>
+                            <label class="vip-label">Notes</label>
+                            <textarea name="Notes" class="vip-textarea" rows="2" placeholder="Optional notes"></textarea>
+                        </div>
+                        <button class="vip-btn vip-btn-primary w-full">Save Expense</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="vip-card overflow-hidden">
+                <div class="vip-card-header">
+                    <h2 class="text-base font-bold text-neutral-900 dark:text-white">Cash Shift</h2>
+                </div>
+                <div class="p-5">
+                    @if (Model.CurrentShift == null)
+                    {
+                        <div class="mb-4 rounded border border-neutral-200 bg-neutral-50 p-4 text-sm text-neutral-600 dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-300">
+                            There is currently no open cash shift.
+                        </div>
+                        <form asp-action="OpenCashShift" method="post" class="space-y-3">
+                            @Html.AntiForgeryToken()
+                            <div>
+                                <label class="vip-label">Opening Balance</label>
+                                <input name="openingBalance" type="number" min="0" step="0.01" class="vip-input" required />
+                            </div>
+                            <button class="vip-btn vip-btn-success w-full">Open Cash Shift</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="mb-4 space-y-1 rounded border border-neutral-200 bg-neutral-50 p-4 text-sm dark:border-neutral-800 dark:bg-neutral-800/50">
+                            <div><strong>Opened by:</strong> @Model.CurrentShift.OpenedBy</div>
+                            <div><strong>Opened at:</strong> @Model.CurrentShift.OpenedAt.ToLocalTime()</div>
+                            <div><strong>Opening balance:</strong> @Model.CurrentShift.OpeningBalance.ToString("N2")</div>
+                        </div>
+                        <form asp-action="CloseCashShift" method="post" class="space-y-3" onsubmit="return confirm('Close the current cash shift?');">
+                            @Html.AntiForgeryToken()
+                            <div>
+                                <label class="vip-label">Actual Closing Balance</label>
+                                <input name="actualBalance" type="number" min="0" step="0.01" class="vip-input" required />
+                            </div>
+                            <button class="vip-btn vip-btn-danger w-full">Close Cash Shift</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="vip-card overflow-hidden">
+            <div class="vip-card-header">
+                <h2 class="text-base font-bold text-neutral-900 dark:text-white">Expenses</h2>
+            </div>
+            <div class="vip-table-wrap">
+                <table class="vip-table">
+                    <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Paid To</th></tr></thead>
+                    <tbody>
+                        @foreach (var expense in Model.Expenses.OrderByDescending(e => e.ExpenseDate))
+                        {
+                            <tr>
+                                <td class="whitespace-nowrap">@expense.ExpenseDate.ToString("d")</td>
+                                <td>@expense.Category</td>
+                                <td>@expense.Description</td>
+                                <td class="font-semibold text-rose-600 dark:text-rose-400">@expense.Amount.ToString("N2")</td>
+                                <td>@(expense.PaidTo ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 5: EMPLOYEES & PAYROLL (GymManager only) -->
+    @if (User.IsInRole("GymManager"))
+    {
+        <div data-tab-panel="tab-payroll" class="hidden space-y-6">
+            <div class="grid gap-6 lg:grid-cols-2">
+                <div class="vip-card overflow-hidden">
+                    <div class="vip-card-header">
+                        <h2 class="text-base font-bold text-neutral-900 dark:text-white">Add Gym Staff</h2>
+                    </div>
+                    <div class="p-5 space-y-3">
+                        <p class="text-sm text-neutral-500 dark:text-neutral-400">Create the employee profile, login email, password, job role and salary together from one place. Trainer accounts are linked automatically.</p>
+                        <a asp-controller="StaffAccounts" asp-action="Create" class="vip-btn vip-btn-primary w-full">Create Staff Account</a>
+                    </div>
+                </div>
+
+                <div class="vip-card overflow-hidden">
+                    <div class="vip-card-header">
+                        <h2 class="text-base font-bold text-neutral-900 dark:text-white">Record Salary Payment</h2>
+                    </div>
+                    <div class="p-5">
+                        <form asp-action="PaySalary" method="post" class="space-y-3">
+                            @Html.AntiForgeryToken()
+                            <div>
+                                <label class="vip-label">Employee</label>
+                                <select name="EmployeeId" class="vip-select" required>
+                                    <option value="">Select employee</option>
+                                    @foreach (var employee in Model.Employees.Where(e => e.IsActive))
+                                    {
+                                        <option value="@employee.Id" data-salary="@employee.BaseSalary">@employee.FullName - @employee.JobTitle</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="vip-label">Month</label>
+                                    <input name="Month" type="number" min="1" max="12" value="@DateTime.Today.Month" class="vip-input" />
+                                </div>
+                                <div>
+                                    <label class="vip-label">Year</label>
+                                    <input name="Year" type="number" min="2000" value="@DateTime.Today.Year" class="vip-input" />
+                                </div>
+                            </div>
+                            <div>
+                                <label class="vip-label">Amount</label>
+                                <input id="salaryPaymentAmount" name="Amount" type="number" min="0.01" step="0.01" class="vip-input" placeholder="Amount" required />
+                            </div>
+                            <div>
+                                <label class="vip-label">Notes</label>
+                                <input name="Notes" class="vip-input" placeholder="Optional notes" />
+                            </div>
+                            <button class="vip-btn vip-btn-primary w-full">Pay Salary</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="vip-card overflow-hidden">
+                <div class="vip-card-header">
+                    <h2 class="text-base font-bold text-neutral-900 dark:text-white">Employees</h2>
+                </div>
+                <div class="vip-table-wrap">
+                    <table class="vip-table">
+                        <thead><tr><th>Name</th><th>Phone</th><th>Job Title</th><th>Base Salary</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody>
+                            @foreach (var employee in Model.Employees)
+                            {
+                                <tr>
+                                    <td class="font-semibold text-neutral-900 dark:text-white">@employee.FullName</td>
+                                    <td>@(employee.Phone ?? "-")</td>
+                                    <td>@employee.JobTitle</td>
+                                    <td>@employee.BaseSalary.ToString("N2")</td>
+                                    <td>
+                                        <span class="vip-badge @(employee.IsActive ? "vip-badge-success" : "vip-badge-neutral")">
+                                            @(employee.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="flex gap-2">
+                                        <a asp-controller="StaffAccounts" asp-action="Edit" asp-route-id="@employee.Id" class="vip-btn-sm vip-btn-outline">Edit</a>
+                                        @if (employee.IsActive)
+                                        {
+                                            <form asp-controller="StaffAccounts" asp-action="Deactivate" method="post" onsubmit="return confirm('Disable this employee account? Historical records will be preserved.');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@employee.Id" />
+                                                <button type="submit" class="vip-btn-sm vip-btn-danger-outline">Delete / Disable</button>
+                                            </form>
+                                        }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="vip-card overflow-hidden">
+                <div class="vip-card-header">
+                    <h2 class="text-base font-bold text-neutral-900 dark:text-white">Payroll Payments - Current Month</h2>
+                </div>
+                <div class="vip-table-wrap">
+                    <table class="vip-table">
+                        <thead><tr><th>Employee</th><th>Month</th><th>Year</th><th>Amount</th><th>Payment Date</th></tr></thead>
+                        <tbody>
+                            @foreach (var payment in Model.Payroll)
+                            {
+                                <tr>
+                                    <td class="font-semibold text-neutral-900 dark:text-white">@payment.EmployeeName</td>
+                                    <td>@payment.Month</td>
+                                    <td>@payment.Year</td>
+                                    <td class="font-semibold">@payment.Amount.ToString("N2")</td>
+                                    <td class="whitespace-nowrap">@payment.PaymentDate.ToString("d")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- TAB 6: INBODY & INJURIES -->
+    <div data-tab-panel="tab-member-records" class="hidden space-y-6">
+        <div class="vip-card p-5">
+            <form method="get" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <div class="flex-1">
+                    <label class="vip-label">Select Member to Load InBody &amp; Injury History</label>
+                    <select name="memberId" class="vip-select">
+                        <option value="">Select member</option>
+                        @foreach (var member in Model.Members)
+                        {
+                            <option value="@member.Id" selected="@(Model.SelectedMemberId == member.Id)">@member.FullName</option>
+                        }
+                    </select>
+                </div>
+                <button class="vip-btn vip-btn-dark sm:px-6">Load Member Records</button>
+            </form>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+            <div class="vip-card overflow-hidden">
+                <div class="vip-card-header">
+                    <h2 class="text-base font-bold text-neutral-900 dark:text-white">InBody Measurements</h2>
+                </div>
+                <div class="p-5">
+                    <form asp-action="CreateInBody" method="post" class="space-y-3">
+                        @Html.AntiForgeryToken()
+                        <div>
+                            <label class="vip-label">Member</label>
+                            <select name="MemberId" class="vip-select" required>
+                                <option value="">Select member</option>
+                                @foreach (var member in Model.Members)
+                                {
+                                    <option value="@member.Id" selected="@(Model.SelectedMemberId == member.Id)">@member.FullName</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <input name="Weight" type="number" step="0.01" class="vip-input" placeholder="Weight (kg)" />
+                            <input name="Height" type="number" step="0.01" class="vip-input" placeholder="Height (cm)" />
+                            <input name="BodyFatPercentage" type="number" step="0.01" class="vip-input" placeholder="Body fat %" />
+                            <input name="MuscleMass" type="number" step="0.01" class="vip-input" placeholder="Muscle mass" />
+                        </div>
+                        <textarea name="Notes" class="vip-textarea" rows="2" placeholder="Notes"></textarea>
+                        <button class="vip-btn vip-btn-primary w-full">Save Measurement</button>
+                    </form>
+
+                    @if (Model.InBodyRecords.Any())
+                    {
+                        <hr class="my-5 border-neutral-200 dark:border-neutral-800" />
+                        <h3 class="mb-3 text-sm font-bold text-neutral-900 dark:text-white">Measurement History</h3>
+                        <div class="vip-table-wrap">
+                            <table class="vip-table">
+                                <thead><tr><th>Date</th><th>Weight</th><th>Body Fat</th><th>Muscle</th></tr></thead>
+                                <tbody>
+                                    @foreach (var record in Model.InBodyRecords)
+                                    {
+                                        <tr>
+                                            <td>@record.MeasurementDate.ToShortDateString()</td>
+                                            <td>@record.Weight</td>
+                                            <td>@record.BodyFatPercentage</td>
+                                            <td>@record.MuscleMass</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="vip-card overflow-hidden">
+                <div class="vip-card-header">
+                    <h2 class="text-base font-bold text-neutral-900 dark:text-white">Injury Records</h2>
+                </div>
+                <div class="p-5">
+                    <form asp-action="CreateInjury" method="post" class="space-y-3">
+                        @Html.AntiForgeryToken()
+                        <div>
+                            <label class="vip-label">Member</label>
+                            <select name="MemberId" class="vip-select" required>
+                                <option value="">Select member</option>
+                                @foreach (var member in Model.Members)
+                                {
+                                    <option value="@member.Id" selected="@(Model.SelectedMemberId == member.Id)">@member.FullName</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <div>
+                                <label class="vip-label">Trainer (optional)</label>
+                                <select name="TrainerId" class="vip-select">
+                                    <option value="">Not specified</option>
+                                    @foreach (var trainer in (await GetTrainersAsync()))
+                                    {
+                                        <option value="@trainer.Id">@trainer.FullName</option>
+                                    }
+                                </select>
+                            </div>
+                            <div>
+                                <label class="vip-label">Severity</label>
+                                <select name="Severity" class="vip-select">
+                                    <option value="Mild">Mild</option>
+                                    <option value="Moderate">Moderate</option>
+                                    <option value="Severe">Severe</option>
+                                </select>
+                            </div>
+                        </div>
+                        <textarea name="Description" class="vip-textarea" rows="2" placeholder="Injury description" required></textarea>
+                        <textarea name="TreatmentNotes" class="vip-textarea" rows="2" placeholder="Treatment notes"></textarea>
+                        <button class="vip-btn vip-btn-primary w-full">Save Injury</button>
+                    </form>
+
+                    @if (Model.Injuries.Any())
+                    {
+                        <hr class="my-5 border-neutral-200 dark:border-neutral-800" />
+                        <h3 class="mb-3 text-sm font-bold text-neutral-900 dark:text-white">Injury History</h3>
+                        <div class="space-y-3">
+                            @foreach (var injury in Model.Injuries)
+                            {
+                                <div class="rounded border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-800/40">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <strong class="text-sm text-neutral-900 dark:text-white">@injury.Description</strong>
+                                        <span class="vip-badge vip-badge-neutral">@injury.Status</span>
+                                    </div>
+                                    <div class="mt-1 mb-2 text-xs text-neutral-500 dark:text-neutral-400">@injury.InjuryDate.ToShortDateString() &middot; @injury.Severity</div>
+                                    <form asp-action="UpdateInjuryStatus" method="post" class="grid gap-2 sm:grid-cols-12 sm:items-center">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@injury.Id" />
+                                        <input type="hidden" name="memberId" value="@injury.MemberId" />
+                                        <select name="status" class="vip-select-sm sm:col-span-4">
+                                            <option value="Active" selected="@(injury.Status == InjuryStatus.Active)">Active</option>
+                                            <option value="Recovering" selected="@(injury.Status == InjuryStatus.Recovering)">Recovering</option>
+                                            <option value="Recovered" selected="@(injury.Status == InjuryStatus.Recovered)">Recovered</option>
+                                        </select>
+                                        <input name="treatmentNotes" class="vip-input-sm sm:col-span-5" placeholder="Treatment notes" value="@injury.TreatmentNotes" />
+                                        <button class="vip-btn-sm vip-btn-outline sm:col-span-3">Update</button>
+                                    </form>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const employeeSelect = document.querySelector('select[name="EmployeeId"]');
+            const amountInput = document.getElementById('salaryPaymentAmount');
+            if (!employeeSelect || !amountInput) return;
+            employeeSelect.addEventListener('change', () => {
+                const salary = employeeSelect.selectedOptions[0]?.dataset.salary;
+                if (salary !== undefined && salary !== '') amountInput.value = salary;
+            });
+        })();
+    </script>
+}
+
+@functions {
+    public async Task<List<GymManagementSystem.Application.DTOs.Trainers.TrainerDto>> GetTrainersAsync()
+    {
+        var service = Context.RequestServices.GetRequiredService<GymManagementSystem.Application.Interfaces.ITrainerService>();
+        return (await service.GetAllAsync()).ToList();
+    }
+}

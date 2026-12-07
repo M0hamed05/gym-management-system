@@ -1,0 +1,43 @@
+@model GymManagementSystem.Web.ViewModels.SubscriptionRenewViewModel
+@{
+    ViewData["Title"] = "Renew Subscription";
+}
+<div class="mx-auto max-w-xl">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">Renew Subscription</h1>
+        </div>
+        <a asp-action="Index" class="vip-btn vip-btn-outline">Back to Subscriptions</a>
+    </div>
+    <div class="vip-card p-6">
+        <div class="mb-5 grid gap-3 rounded border border-neutral-200 bg-neutral-50 p-4 sm:grid-cols-2 dark:border-neutral-800 dark:bg-neutral-800/50">
+            <div>
+                <div class="vip-stat-label">Member</div>
+                <div class="mt-0.5 font-semibold text-neutral-900 dark:text-white">@Model.MemberName</div>
+            </div>
+            <div>
+                <div class="vip-stat-label">Plan</div>
+                <div class="mt-0.5 font-semibold text-neutral-900 dark:text-white">@Model.PlanName</div>
+            </div>
+        </div>
+        <form asp-action="Renew" method="post" class="space-y-4">
+            @Html.AntiForgeryToken()
+            <input asp-for="SubscriptionId" type="hidden" />
+            <input asp-for="MemberName" type="hidden" />
+            <input asp-for="PlanName" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="vip-alert-danger"></div>
+            <div>
+                <label asp-for="StartDate" class="vip-label">Renewal Start Date</label>
+                <input asp-for="StartDate" type="date" class="vip-input" />
+                <span asp-validation-for="StartDate"></span>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="submit" class="vip-btn vip-btn-primary px-6">Confirm Renewal</button>
+                <a asp-action="Index" class="vip-btn vip-btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

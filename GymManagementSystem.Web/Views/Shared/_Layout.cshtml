@@ -1,0 +1,84 @@
+﻿@using System.Text.Json
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var roles = new List<string>();
+    if (User.IsInRole("GymManager")) roles.Add("GymManager");
+    if (User.IsInRole("Receptionist")) roles.Add("Receptionist");
+    if (User.IsInRole("Trainer")) roles.Add("Trainer");
+    if (User.IsInRole("Member")) roles.Add("Member");
+
+    var navConfig = new
+    {
+        isAuthenticated = User.Identity?.IsAuthenticated == true,
+        userName = User.Identity?.Name ?? "",
+        roles,
+        currentController,
+        currentAction,
+        logoutAction = Url.Action("Logout", "Account"),
+        antiForgeryToken = Antiforgery.GetAndStoreTokens(Context).RequestToken,
+        urls = new
+        {
+            landing = Url.Action("Index", "Landing"),
+            memberPortal = Url.Action("Index", "MemberPortal"),
+            dashboard = Url.Action("Index", "Home"),
+            members = Url.Action("Index", "Members"),
+            subscriptions = Url.Action("Index", "Subscriptions"),
+            plans = Url.Action("Index", "MembershipPlans"),
+            attendance = Url.Action("Index", "Attendance"),
+            products = Url.Action("Products", "Management"),
+            categories = Url.Action("Categories", "Management"),
+            inventory = Url.Action("Inventory", "Management"),
+            productQna = Url.Action("Index", "ProductQna"),
+            operations = Url.Action("Index", "ManagerOperations"),
+            requests = Url.Action("Index", "DeskRequests"),
+            trainers = Url.Action("Index", "Trainers"),
+            trainerNotes = Url.Action("Index", "TrainerNotes"),
+            staffAccounts = Url.Action("Create", "StaffAccounts"),
+            auditLogs = Url.Action("Index", "AuditLogs"),
+            login = Url.Action("Login", "Account"),
+            register = Url.Action("Register", "Account"),
+            privacy = Url.Action("Privacy", "Home")
+        }
+    };
+    var navConfigJson = JsonSerializer.Serialize(navConfig);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - VIP Gym</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23dc2626'/><text x='50' y='72' font-size='65' font-family='Arial Black, sans-serif' font-weight='bold' fill='white' text-anchor='middle'>V</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet" />
+    <script>
+        (function () {
+            var theme = localStorage.getItem('vip_theme');
+            if (theme !== 'light') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="~/dist/app.css" asp-append-version="true" />
+</head>
+<body>
+    <div id="vip-navbar-root" data-config="@navConfigJson"></div>
+
+    <main role="main" class="mx-auto w-full max-w-[1600px] flex-1 px-4 pt-20 pb-8 sm:px-6 lg:px-10">
+        @RenderBody()
+    </main>
+
+    <div id="vip-footer-root" data-privacy-url="@Url.Action("Privacy", "Home")"></div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script type="module" src="~/dist/app.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+
+

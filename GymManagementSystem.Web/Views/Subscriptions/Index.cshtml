@@ -1,0 +1,191 @@
+﻿@model GymManagementSystem.Web.ViewModels.SubscriptionIndexViewModel
+@using GymManagementSystem.Domain.Enums
+@{
+    ViewData["Title"] = "Subscriptions";
+    bool isManager = User.IsInRole("GymManager");
+    bool isReception = User.IsInRole("Receptionist");
+}
+<div class="space-y-3.5">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">Subscriptions</h1>
+            <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Manage subscriptions and send requests to admin when approval is needed.</p>
+        </div>
+        <div class="flex gap-2">
+            <a asp-controller="DeskRequests" asp-action="Index" class="vip-btn vip-btn-outline">Requests</a>
+            <a asp-action="Create" data-vip-drawer-trigger data-drawer-title="Create Subscription" class="vip-btn vip-btn-primary">+ Create Subscription</a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="vip-alert-success" data-alert>
+            <span>@TempData["Success"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="vip-alert-danger" data-alert>
+            <span>@TempData["Error"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+
+    @if (Model.PendingRequests.Any())
+    {
+        <div class="vip-card p-4">
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <div>
+                    <h2 class="text-sm font-bold text-neutral-900 dark:text-white">Pending Requests (@Model.PendingRequests.Count)</h2>
+                    <p class="text-xs text-neutral-500 dark:text-neutral-400">Reception can submit requests. Only admin can approve or reject.</p>
+                </div>
+                <a asp-controller="DeskRequests" asp-action="Index" asp-route-status="Pending" class="vip-btn-sm vip-btn-outline">Open Requests</a>
+            </div>
+            <div class="space-y-2">
+                @foreach (var r in Model.PendingRequests.Take(5))
+                {
+                    <div class="flex flex-wrap items-center justify-between gap-2 rounded border border-neutral-200 px-3 py-2 text-sm dark:border-neutral-800">
+                        <div>
+                            <span class="font-semibold text-neutral-900 dark:text-white">@r.MemberName</span>
+                            <span class="text-neutral-500">- @r.PlanName</span>
+                            <span class="ml-2 vip-badge @(r.Type==DeskRequestType.FreezeSubscription ? "vip-badge-info" : "vip-badge-warning")">@(r.Type==DeskRequestType.FreezeSubscription ? $"Freeze {r.FreezeDays}d" : $"Discount {r.DiscountAmount:N2} EGP")</span>
+                        </div>
+                        <div class="text-xs text-neutral-500">Requested by @r.RequestedByName (@r.RequestedByRole) · <span class="text-amber-600 font-medium">Pending</span></div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @if (Model.Subscriptions.Count == 0)
+    {
+        <div class="vip-card p-10 text-center">
+            <h2 class="text-base font-bold text-neutral-900 dark:text-white">No subscriptions found</h2>
+            <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Create a subscription to assign a membership plan to a member.</p>
+            <div class="mt-4">
+                <a asp-action="Create" data-vip-drawer-trigger data-drawer-title="Create Subscription" class="vip-btn vip-btn-primary">Create Subscription</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="vip-card flex flex-wrap items-center justify-between gap-3 p-4">
+            <input type="text" class="vip-input max-w-md" data-table-filter="#subscriptionsTable" placeholder="Quick filter by member, plan, or status..." />
+            <span class="text-xs font-medium text-neutral-500 dark:text-neutral-400">Showing @Model.Subscriptions.Count subscription(s)</span>
+        </div>
+
+        <div class="vip-card overflow-hidden">
+            <div class="vip-table-wrap">
+                <table id="subscriptionsTable" class="vip-table">
+                    <thead>
+                        <tr>
+                            <th>Member</th>
+                            <th>Plan</th>
+                            <th>Start</th>
+                            <th>End</th>
+                            <th>Sessions</th>
+                            <th>Discount</th>
+                            <th>Status</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Subscriptions)
+                        {
+                            var pendingFreeze = Model.PendingRequests.FirstOrDefault(x => x.SubscriptionId == item.Id && x.Type == DeskRequestType.FreezeSubscription);
+                            var pendingDiscount = Model.PendingRequests.FirstOrDefault(x => x.SubscriptionId == item.Id && x.Type == DeskRequestType.Discount);
+                            <tr>
+                                <td class="font-semibold text-neutral-900 dark:text-white">@item.MemberName</td>
+                                <td>@item.PlanName</td>
+                                <td class="whitespace-nowrap">@item.StartDate.ToString("dd MMM yyyy")</td>
+                                <td class="whitespace-nowrap">@(item.EndDate?.ToString("dd MMM yyyy") ?? "-")</td>
+                                <td>@(item.TotalSessions.HasValue ? $"{item.RemainingSessions} / {item.TotalSessions}" : "-")</td>
+                                <td>@item.ApprovedDiscountAmount.ToString("N2")</td>
+                                <td>
+                                    @switch (item.Status)
+                                    {
+                                        case SubscriptionStatus.Active:
+                                            <span class="vip-badge vip-badge-success">Active</span>; break;
+                                        case SubscriptionStatus.Frozen:
+                                            <span class="vip-badge vip-badge-info">Frozen</span>; break;
+                                        case SubscriptionStatus.Expired:
+                                            <span class="vip-badge vip-badge-neutral">Expired</span>; break;
+                                        default:
+                                            <span class="vip-badge vip-badge-danger">Cancelled</span>; break;
+                                    }
+                                    @if (pendingFreeze != null)
+                                    { <div class="mt-1"><span class="vip-badge vip-badge-warning">Freeze requested</span></div> }
+                                    @if (pendingDiscount != null)
+                                    { <div class="mt-1"><span class="vip-badge vip-badge-warning">Discount requested</span></div> }
+                                </td>
+                                <td class="text-right">
+                                    <div class="inline-flex flex-col items-end gap-2">
+                                        <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+                                            @if (item.Status != SubscriptionStatus.Cancelled)
+                                            {
+                                                <a asp-action="Renew" asp-route-id="@item.Id" data-vip-drawer-trigger data-drawer-title="Renew Subscription" class="vip-btn-sm vip-btn-outline">Renew</a>
+                                            }
+                                            @if (isManager && item.Status == SubscriptionStatus.Active)
+                                            {
+                                                <form asp-action="Freeze" method="post" class="inline-flex items-center gap-1">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@item.Id" />
+                                                    <input type="number" name="days" min="1" max="365" class="vip-input-sm w-16" placeholder="Days" required />
+                                                    <button type="submit" class="vip-btn-sm vip-btn-outline">Freeze</button>
+                                                </form>
+                                            }
+                                            @if (isManager && item.Status == SubscriptionStatus.Frozen)
+                                            {
+                                                <form asp-action="Unfreeze" method="post" class="inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@item.Id" />
+                                                    <button type="submit" class="vip-btn-sm vip-btn-success">Unfreeze</button>
+                                                </form>
+                                            }
+                                            @if (isManager && item.Status != SubscriptionStatus.Cancelled && item.Status != SubscriptionStatus.Expired)
+                                            {
+                                                <form asp-action="Cancel" method="post" class="inline" onsubmit="return confirm('Cancel this subscription?');">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@item.Id" />
+                                                    <button type="submit" class="vip-btn-sm vip-btn-danger-outline">Cancel</button>
+                                                </form>
+                                            }
+                                        </div>
+
+                                        @if (isReception && item.Status == SubscriptionStatus.Active && pendingFreeze == null)
+                                        {
+                                            <form asp-controller="DeskRequests" asp-action="CreateFreezeRequest" method="post" class="inline-flex flex-wrap items-center justify-end gap-1">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="memberId" value="@item.MemberId" />
+                                                <input type="hidden" name="subscriptionId" value="@item.Id" />
+                                                <input type="number" name="freezeDays" min="1" max="365" class="vip-input-sm w-16" placeholder="Days" required />
+                                                <input type="text" name="reason" class="vip-input-sm w-28" placeholder="Reason" />
+                                                <button type="submit" class="vip-btn-sm vip-btn-outline">Ask Admin to Freeze</button>
+                                            </form>
+                                        }
+                                        @if (isReception && item.Status != SubscriptionStatus.Cancelled && pendingDiscount == null)
+                                        {
+                                            <form asp-controller="DeskRequests" asp-action="CreateDiscountRequest" method="post" class="inline-flex flex-wrap items-center justify-end gap-1">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="memberId" value="@item.MemberId" />
+                                                <input type="hidden" name="subscriptionId" value="@item.Id" />
+                                                <input type="number" name="discountAmount" min="0.01" step="0.01" class="vip-input-sm w-24" placeholder="EGP" required />
+                                                <input type="text" name="reason" class="vip-input-sm w-28" placeholder="Reason" />
+                                                <button type="submit" class="vip-btn-sm vip-btn-outline">Ask Admin for Discount</button>
+                                            </form>
+                                        }
+                                        @if (isReception && (pendingFreeze != null || pendingDiscount != null))
+                                        {
+                                            <div class="text-xs text-amber-600">Request pending admin review</div>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

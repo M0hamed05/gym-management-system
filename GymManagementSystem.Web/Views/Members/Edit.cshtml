@@ -1,0 +1,63 @@
+﻿@model GymManagementSystem.Web.ViewModels.MemberFormViewModel
+@using GymManagementSystem.Domain.Enums
+@{
+    ViewData["Title"] = "Edit Member";
+}
+<div class="mx-auto max-w-3xl">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">Edit Member</h1>
+        </div>
+        <a asp-action="Index" class="vip-btn vip-btn-outline">Back to Members</a>
+    </div>
+    <div class="vip-card p-6">
+        <form asp-action="Edit" asp-route-id="@ViewBag.MemberId" method="post" class="space-y-4">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="vip-alert-danger"></div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label asp-for="FullName" class="vip-label">Full Name *</label>
+                    <input asp-for="FullName" class="vip-input" />
+                    <span asp-validation-for="FullName"></span>
+                </div>
+                <div>
+                    <label asp-for="Phone" class="vip-label">Phone *</label>
+                    <input asp-for="Phone" class="vip-input" />
+                    <span asp-validation-for="Phone"></span>
+                </div>
+                <div>
+                    <label asp-for="Email" class="vip-label">Email</label>
+                    <input asp-for="Email" class="vip-input" />
+                    <span asp-validation-for="Email"></span>
+                </div>
+                <div>
+                    <label asp-for="Barcode" class="vip-label">Barcode</label>
+                    <input asp-for="Barcode" class="vip-input" />
+                    <span asp-validation-for="Barcode"></span>
+                </div>
+                <div>
+                    <label asp-for="BirthDate" class="vip-label">Birth Date</label>
+                    <input asp-for="BirthDate" type="date" class="vip-input" />
+                    <span asp-validation-for="BirthDate"></span>
+                </div>
+                <div>
+                    <label asp-for="Gender" class="vip-label">Gender *</label>
+                    <select asp-for="Gender" asp-items="Html.GetEnumSelectList<Gender>()" class="vip-select"></select>
+                </div>
+                <div class="sm:col-span-2">
+                    <label asp-for="Address" class="vip-label">Address</label>
+                    <textarea asp-for="Address" class="vip-textarea" rows="2"></textarea>
+                    <span asp-validation-for="Address"></span>
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="submit" class="vip-btn vip-btn-primary px-6">Save Changes</button>
+                <a asp-action="Index" class="vip-btn vip-btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

@@ -1,0 +1,125 @@
+@model GymManagementSystem.Web.ViewModels.RegisterViewModel
+@using GymManagementSystem.Domain.Enums
+@{
+    ViewData["Title"] = "Join VIP Gym";
+}
+<div class="mx-auto max-w-3xl py-4">
+    <div class="mb-6 text-center">
+        <span class="vip-badge vip-badge-warning mb-2">MEMBER REGISTRATION</span>
+        <h1 class="vip-page-title">Start Your Fitness Journey</h1>
+        <p class="vip-page-subtitle">Create your VIP Gym account, choose your trainer, and take the first step.</p>
+    </div>
+
+    <div class="vip-card p-6 sm:p-8">
+        <form asp-action="Register" method="post" class="space-y-6">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="vip-alert-danger"></div>
+
+            <div>
+                <h2 class="mb-4 text-base font-bold text-neutral-900 dark:text-white">Personal Information</h2>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label asp-for="FullName" class="vip-label"></label>
+                        <input asp-for="FullName" class="vip-input" />
+                        <span asp-validation-for="FullName"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Phone" class="vip-label"></label>
+                        <input asp-for="Phone" class="vip-input" />
+                        <span asp-validation-for="Phone"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Email" class="vip-label"></label>
+                        <input asp-for="Email" class="vip-input" />
+                        <span asp-validation-for="Email"></span>
+                    </div>
+                    <div>
+                        <label asp-for="BirthDate" class="vip-label"></label>
+                        <input asp-for="BirthDate" type="date" class="vip-input" />
+                        <span asp-validation-for="BirthDate"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Gender" class="vip-label"></label>
+                        <select asp-for="Gender" asp-items="Html.GetEnumSelectList<Gender>()" class="vip-select">
+                            <option value="">Select gender</option>
+                        </select>
+                        <span asp-validation-for="Gender"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Address" class="vip-label"></label>
+                        <input asp-for="Address" class="vip-input" />
+                        <span asp-validation-for="Address"></span>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-neutral-200 dark:border-neutral-800" />
+
+            <div>
+                <h2 class="mb-3 text-base font-bold text-neutral-900 dark:text-white">Choose Your Trainer</h2>
+                <select asp-for="TrainerId" asp-items="Model.AvailableTrainers" class="vip-select">
+                    <option value="">Select an available trainer</option>
+                </select>
+                <span asp-validation-for="TrainerId"></span>
+                @if (!Model.AvailableTrainers.Any())
+                {
+                    <div class="vip-alert-warning mt-3 mb-0">
+                        There are currently no trainers with available places. Please try again later.
+                    </div>
+                }
+            </div>
+
+            <hr class="border-neutral-200 dark:border-neutral-800" />
+
+            <div>
+                <h2 class="mb-4 text-base font-bold text-neutral-900 dark:text-white">Secure Your Account</h2>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label asp-for="Password" class="vip-label"></label>
+                        <div class="relative">
+                            <input asp-for="Password" id="regPassword" class="vip-input pr-10" />
+                            <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 transition hover:text-red-600 dark:text-neutral-400 dark:hover:text-red-400" data-toggle-password="regPassword" aria-label="Show password" title="Show password">
+                                <svg data-eye-show xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <svg data-eye-hide xmlns="http://www.w3.org/2000/svg" class="hidden h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                </svg>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password"></span>
+                    </div>
+                    <div>
+                        <label asp-for="ConfirmPassword" class="vip-label"></label>
+                        <div class="relative">
+                            <input asp-for="ConfirmPassword" id="regConfirmPassword" class="vip-input pr-10" />
+                            <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 transition hover:text-red-600 dark:text-neutral-400 dark:hover:text-red-400" data-toggle-password="regConfirmPassword" aria-label="Show password" title="Show password">
+                                <svg data-eye-show xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <svg data-eye-hide xmlns="http://www.w3.org/2000/svg" class="hidden h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                </svg>
+                            </button>
+                        </div>
+                        <span asp-validation-for="ConfirmPassword"></span>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="vip-btn vip-btn-primary w-full py-3"
+                    disabled="@(!Model.AvailableTrainers.Any())">
+                Create My Account
+            </button>
+            <p class="text-center text-sm text-neutral-500 dark:text-neutral-400">
+                Already a member?
+                <a asp-action="Login" class="font-semibold text-red-600 hover:underline dark:text-red-400">Sign in</a>
+            </p>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

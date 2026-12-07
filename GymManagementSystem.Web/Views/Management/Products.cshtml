@@ -1,0 +1,95 @@
+@model GymManagementSystem.Web.ViewModels.ProductsPageViewModel
+@{
+    ViewData["Title"] = "Products";
+}
+<div class="space-y-3.5">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">Products</h1>
+        </div>
+        <a asp-action="CreateProduct" data-vip-drawer-trigger data-drawer-title="Add Product" class="vip-btn vip-btn-primary">+ Add Product</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="vip-alert-success" data-alert>
+            <span>@TempData["Success"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="vip-alert-danger" data-alert>
+            <span>@TempData["Error"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+
+    <div class="vip-card flex flex-wrap items-center justify-between gap-3 p-4">
+        <input type="text"
+               class="vip-input max-w-md"
+               data-table-filter="#productsTable"
+               placeholder="Filter by product name, barcode, or category..." />
+        <span class="text-xs font-medium text-neutral-500 dark:text-neutral-400">@Model.Products.Count product(s)</span>
+    </div>
+
+    <div class="vip-card overflow-hidden">
+        <div class="vip-table-wrap">
+            <table id="productsTable" class="vip-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Barcode</th>
+                        <th>Category</th>
+                        <th>Purchase</th>
+                        <th>Selling</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Products.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="py-10 text-center text-neutral-500 dark:text-neutral-400">No products found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.Products)
+                        {
+                            <tr>
+                                <td class="font-semibold text-neutral-900 dark:text-white">@item.Name</td>
+                                <td>@(item.Barcode ?? "-")</td>
+                                <td>@item.CategoryName</td>
+                                <td>@item.PurchasePrice.ToString("N2")</td>
+                                <td class="font-semibold text-neutral-900 dark:text-white">@item.SellingPrice.ToString("N2")</td>
+                                <td>
+                                    @item.CurrentStock
+                                    @if (item.CurrentStock <= item.MinimumStock)
+                                    {
+                                        <span class="vip-badge vip-badge-danger ml-1">Low</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="vip-badge vip-badge-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="vip-badge vip-badge-neutral">Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-right">
+                                    <a asp-action="EditProduct" asp-route-id="@item.Id" data-vip-drawer-trigger data-drawer-title="Edit Product" class="vip-btn-sm vip-btn-outline">Edit</a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,19 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+<div class="mx-auto max-w-xl py-10">
+    <div class="vip-card border-rose-200 p-6 dark:border-rose-500/30">
+        <h1 class="text-xl font-bold text-rose-600 dark:text-rose-400">Something went wrong</h1>
+        <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">An error occurred while processing your request.</p>
+        @if (Model.ShowRequestId)
+        {
+            <p class="mt-3 text-xs text-neutral-500 dark:text-neutral-400">
+                <strong>Request ID:</strong> <code class="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-neutral-800">@Model.RequestId</code>
+            </p>
+        }
+        <div class="mt-5">
+            <a asp-controller="Home" asp-action="Index" class="vip-btn vip-btn-primary">Return Home</a>
+        </div>
+    </div>
+</div>

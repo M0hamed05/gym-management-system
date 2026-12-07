@@ -1,0 +1,135 @@
+﻿@model List<GymManagementSystem.Application.DTOs.Requests.DeskRequestDto>
+@using GymManagementSystem.Domain.Enums
+@{
+    ViewData["Title"] = "Requests";
+    bool isManager = User.IsInRole("GymManager");
+    string status = (ViewBag.Status as string) ?? "";
+}
+<div class="space-y-4">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">Requests</h1>
+            <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+                @(isManager ? "Review and approve/reject freeze and discount requests." : "View requests status. Only admin can approve or reject.")
+            </p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="vip-alert-success" data-alert><span>@TempData["Success"]</span><button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button></div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="vip-alert-danger" data-alert><span>@TempData["Error"]</span><button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button></div>
+    }
+
+    <div class="vip-card p-4 flex flex-wrap gap-2 items-center">
+        <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">Filter:</span>
+        <a asp-action="Index" class="vip-btn-sm @(string.IsNullOrEmpty(status) ? "vip-btn-primary" : "vip-btn-outline")">All</a>
+        <a asp-action="Index" asp-route-status="Pending" class="vip-btn-sm @(status=="Pending" ? "vip-btn-primary" : "vip-btn-outline")">Pending</a>
+        <a asp-action="Index" asp-route-status="Approved" class="vip-btn-sm @(status=="Approved" ? "vip-btn-primary" : "vip-btn-outline")">Approved</a>
+        <a asp-action="Index" asp-route-status="Rejected" class="vip-btn-sm @(status=="Rejected" ? "vip-btn-primary" : "vip-btn-outline")">Rejected</a>
+    </div>
+
+    <div class="vip-card overflow-hidden">
+        @if (Model.Count == 0)
+        {
+            <div class="p-10 text-center text-sm text-neutral-500 dark:text-neutral-400">No requests found.</div>
+        }
+        else
+        {
+            <div class="vip-table-wrap">
+                <table class="vip-table">
+                    <thead>
+                        <tr>
+                            <th>Created</th>
+                            <th>Type</th>
+                            <th>Member</th>
+                            <th>Plan</th>
+                            <th>Details</th>
+                            <th>Requested By</th>
+                            <th>Status</th>
+                            <th>Resolution</th>
+                            @if (isManager) { <th class="text-right">Action</th> }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model)
+                        {
+                            <tr>
+                                <td class="whitespace-nowrap text-xs">@r.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                                <td>
+                                    @if (r.Type == DeskRequestType.FreezeSubscription)
+                                    { <span class="vip-badge vip-badge-info">Freeze</span> }
+                                    else
+                                    { <span class="vip-badge vip-badge-warning">Discount</span> }
+                                </td>
+                                <td class="font-semibold text-neutral-900 dark:text-white">@r.MemberName</td>
+                                <td>@r.PlanName</td>
+                                <td class="text-sm">
+                                    @if (r.Type == DeskRequestType.FreezeSubscription)
+                                    { <span>@(r.FreezeDays ?? 0) day(s)</span> }
+                                    else
+                                    { <span>@(r.DiscountAmount?.ToString("N2") ?? "0.00") EGP</span> }
+                                    @if (!string.IsNullOrWhiteSpace(r.Reason))
+                                    { <div class="text-xs text-neutral-500 mt-1">Reason: @r.Reason</div> }
+                                </td>
+                                <td class="text-sm">
+                                    <div>@r.RequestedByName</div>
+                                    <div class="text-xs text-neutral-500">@r.RequestedByRole</div>
+                                </td>
+                                <td>
+                                    @switch (r.Status)
+                                    {
+                                        case DeskRequestStatus.Pending:
+                                            <span class="vip-badge vip-badge-warning">Pending</span>; break;
+                                        case DeskRequestStatus.Approved:
+                                            <span class="vip-badge vip-badge-success">Approved</span>; break;
+                                        default:
+                                            <span class="vip-badge vip-badge-danger">Rejected</span>; break;
+                                    }
+                                </td>
+                                <td class="text-xs text-neutral-500">
+                                    @if (r.ResolvedAt.HasValue)
+                                    {
+                                        <div>@r.ResolvedByName</div>
+                                        <div>@r.ResolvedAt.Value.ToLocalTime().ToString("dd MMM yyyy HH:mm")</div>
+                                        @if(!string.IsNullOrWhiteSpace(r.ResolutionNote)){<div class="mt-1">Note: @r.ResolutionNote</div>}
+                                    }
+                                    else { <span>-</span> }
+                                </td>
+                                @if (isManager)
+                                {
+                                    <td class="text-right">
+                                        @if (r.Status == DeskRequestStatus.Pending)
+                                        {
+                                            <div class="flex flex-col gap-2 items-end">
+                                                <form asp-action="Approve" method="post" class="flex gap-1 items-center">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@r.Id" />
+                                                    <input type="text" name="note" class="vip-input-sm w-28" placeholder="Note (opt.)" />
+                                                    <button type="submit" class="vip-btn-sm vip-btn-success">Approve</button>
+                                                </form>
+                                                <form asp-action="Reject" method="post" class="flex gap-1 items-center">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@r.Id" />
+                                                    <input type="text" name="note" class="vip-input-sm w-28" placeholder="Reason (opt.)" />
+                                                    <button type="submit" class="vip-btn-sm vip-btn-danger-outline">Reject</button>
+                                                </form>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-xs text-neutral-400">No action</span>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,133 @@
+@model GymManagementSystem.Web.ViewModels.TrainerAssignmentsViewModel
+@{
+    ViewData["Title"] = "Trainer Members";
+    var activeCount = Model.Assignments.Count(x => x.IsActive);
+}
+<div class="space-y-4">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">@Model.Trainer.FullName</h1>
+        </div>
+        <a asp-action="Index" class="vip-btn vip-btn-outline">Back to Trainers</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="vip-alert-success" data-alert>
+            <span>@TempData["Success"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="vip-alert-danger" data-alert>
+            <span>@TempData["Error"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+
+    <div class="grid gap-6 lg:grid-cols-2">
+        @if (Model.Trainer.IsActive)
+        {
+            <div class="vip-card overflow-hidden">
+                <div class="vip-card-header">
+                    <h2 class="text-base font-bold text-neutral-900 dark:text-white">Assign or Transfer a Member</h2>
+                </div>
+                <div class="p-5">
+                    <form asp-action="Assign" method="post" class="space-y-4">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="trainerId" value="@Model.Trainer.Id" />
+                        <div>
+                            <label class="vip-label">Select Member</label>
+                            <select name="memberId" class="vip-select" required>
+                                <option value="">Choose a member</option>
+                                @foreach (var member in Model.Members)
+                                {
+                                    <option value="@member.Id">@member.FullName - @member.Phone</option>
+                                }
+                            </select>
+                            <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                                Assigning a member already assigned to another trainer will transfer the assignment.
+                            </p>
+                        </div>
+                        <button type="submit" class="vip-btn vip-btn-primary">Assign Member</button>
+                    </form>
+                </div>
+            </div>
+        }
+
+        @if (Model.Trainer.IsActive && activeCount > 0 && Model.Trainers.Count > 0)
+        {
+            <div class="vip-card overflow-hidden">
+                <div class="vip-card-header">
+                    <h2 class="text-base font-bold text-neutral-900 dark:text-white">Transfer All Active Members</h2>
+                </div>
+                <div class="p-5">
+                    <form asp-action="Transfer" method="post" class="space-y-4"
+                          onsubmit="return confirm('Transfer all active members to the selected trainer?');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="sourceTrainerId" value="@Model.Trainer.Id" />
+                        <div>
+                            <label class="vip-label">Target Trainer</label>
+                            <select name="targetTrainerId" class="vip-select" required>
+                                <option value="">Choose target trainer</option>
+                                @foreach (var trainer in Model.Trainers)
+                                {
+                                    <option value="@trainer.Id">
+                                        @trainer.FullName (@trainer.CurrentMembers / @trainer.AllowedMembers)
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <button type="submit" class="vip-btn vip-btn-outline">Transfer All</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="vip-card overflow-hidden">
+        <div class="vip-card-header">
+            <h2 class="text-base font-bold text-neutral-900 dark:text-white">Assignment History</h2>
+        </div>
+        @if (Model.Assignments.Count == 0)
+        {
+            <p class="p-8 text-center text-sm text-neutral-500 dark:text-neutral-400">No assignment records found.</p>
+        }
+        else
+        {
+            <div class="vip-table-wrap">
+                <table class="vip-table">
+                    <thead>
+                        <tr>
+                            <th>Member</th>
+                            <th>Assigned At</th>
+                            <th>Ended At</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var assignment in Model.Assignments)
+                        {
+                            <tr>
+                                <td class="font-semibold text-neutral-900 dark:text-white">@assignment.MemberName</td>
+                                <td class="whitespace-nowrap">@assignment.AssignedAt.ToLocalTime().ToString("dd MMM yyyy hh:mm tt")</td>
+                                <td class="whitespace-nowrap">@(assignment.EndedAt?.ToLocalTime().ToString("dd MMM yyyy hh:mm tt") ?? "-")</td>
+                                <td>
+                                    @if (assignment.IsActive)
+                                    {
+                                        <span class="vip-badge vip-badge-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="vip-badge vip-badge-neutral">Transferred / Ended</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

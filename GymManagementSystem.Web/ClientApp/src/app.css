@@ -1,0 +1,292 @@
+@import "tailwindcss";
+@source "../../Views/**/*.cshtml";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply min-h-screen flex flex-col bg-neutral-50 text-neutral-900 antialiased transition-colors duration-200 dark:bg-neutral-950 dark:text-neutral-100;
+  }
+}
+
+@layer components {
+  .vip-card {
+    @apply rounded-md border border-neutral-200 bg-white shadow-xs dark:border-neutral-800 dark:bg-neutral-900;
+  }
+
+  .vip-card-header {
+    @apply flex items-center justify-between gap-3 border-b border-neutral-200 px-5 py-4 dark:border-neutral-800;
+  }
+
+  .vip-page-header {
+    @apply mb-3 flex flex-wrap items-center justify-between gap-4;
+  }
+
+  .vip-page-title {
+    @apply text-2xl font-bold tracking-tight text-neutral-950 dark:text-white;
+  }
+
+  .vip-page-subtitle {
+    @apply mt-0.5 text-sm text-neutral-500 dark:text-neutral-400;
+  }
+
+  .vip-label {
+    @apply mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300;
+  }
+
+  .vip-input,
+  .vip-select {
+    @apply h-10 w-full rounded border border-neutral-300 bg-white px-3.5 py-2 text-sm text-neutral-900 placeholder-neutral-400 shadow-2xs transition focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20 dark:border-neutral-700 dark:bg-neutral-800/90 dark:text-neutral-100 dark:placeholder-neutral-500 dark:focus:border-red-500 dark:focus:ring-red-500/20;
+  }
+
+  .vip-textarea {
+    @apply w-full rounded border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder-neutral-400 shadow-2xs transition focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20 dark:border-neutral-700 dark:bg-neutral-800/90 dark:text-neutral-100 dark:placeholder-neutral-500 dark:focus:border-red-500 dark:focus:ring-red-500/20;
+  }
+
+  .vip-input-sm,
+  .vip-select-sm {
+    @apply rounded border border-neutral-300 bg-white px-2.5 py-1.5 text-xs text-neutral-900 transition focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:focus:border-red-500 dark:focus:ring-red-500/20;
+  }
+
+  .vip-checkbox {
+    @apply h-4 w-4 rounded border-neutral-300 text-red-600 focus:ring-red-600/30 dark:border-neutral-600 dark:bg-neutral-800 dark:text-red-500;
+  }
+
+  .vip-btn {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus:ring-offset-neutral-950;
+  }
+
+  .vip-btn-sm {
+    @apply inline-flex items-center justify-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-offset-1 dark:focus:ring-offset-neutral-950;
+  }
+
+  .vip-btn-primary {
+    @apply bg-red-600 text-white hover:bg-red-500 focus:ring-red-600 dark:bg-red-600 dark:text-white dark:hover:bg-red-500 dark:focus:ring-red-500;
+  }
+
+  .vip-btn-secondary {
+    @apply border border-neutral-300 bg-neutral-100 text-neutral-800 hover:bg-neutral-200 focus:ring-neutral-400 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700;
+  }
+
+  .vip-btn-dark {
+    @apply bg-neutral-950 text-white hover:bg-neutral-800 focus:ring-neutral-700 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200;
+  }
+
+  .vip-btn-outline {
+    @apply border border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-100 focus:ring-neutral-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800;
+  }
+
+  .vip-btn-danger-outline {
+    @apply border border-rose-300 bg-transparent text-rose-600 hover:bg-rose-50 focus:ring-rose-500 dark:border-rose-500/40 dark:text-rose-400 dark:hover:bg-rose-950/50;
+  }
+
+  .vip-btn-danger {
+    @apply bg-rose-600 text-white hover:bg-rose-500 focus:ring-rose-500;
+  }
+
+  .vip-btn-success {
+    @apply bg-emerald-600 text-white hover:bg-emerald-500 focus:ring-emerald-500;
+  }
+
+  .vip-table-wrap {
+    @apply overflow-x-auto;
+  }
+
+  .vip-table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+
+  .vip-table thead tr {
+    @apply border-b border-neutral-200 bg-neutral-100/80 dark:border-neutral-800 dark:bg-neutral-800/60;
+  }
+
+  .vip-table th {
+    @apply whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400;
+  }
+
+  .vip-table tbody tr {
+    @apply border-b border-neutral-100 transition-colors hover:bg-neutral-50 dark:border-neutral-800/70 dark:hover:bg-neutral-800/40;
+  }
+
+  .vip-table tbody tr:last-child {
+    @apply border-b-0;
+  }
+
+  .vip-table td {
+    @apply px-4 py-3.5 align-middle text-neutral-700 dark:text-neutral-300;
+  }
+
+  .vip-badge {
+    @apply inline-flex items-center rounded px-2.5 py-0.5 text-xs font-semibold;
+  }
+
+  .vip-badge-success {
+    @apply bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300;
+  }
+
+  .vip-badge-warning {
+    @apply bg-neutral-200 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-200;
+  }
+
+  .vip-badge-danger {
+    @apply bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300;
+  }
+
+  .vip-badge-info {
+    @apply bg-neutral-100 text-neutral-700 border border-neutral-300 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700;
+  }
+
+  .vip-badge-neutral {
+    @apply bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300;
+  }
+
+  .vip-alert-success {
+    @apply mb-4 flex items-center justify-between gap-3 rounded border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300;
+  }
+
+  .vip-alert-danger {
+    @apply mb-4 flex items-center justify-between gap-3 rounded border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300;
+  }
+
+  .vip-alert-warning {
+    @apply mb-4 flex items-center justify-between gap-3 rounded border border-neutral-300 bg-neutral-100 px-4 py-3 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-800/80 dark:text-neutral-100;
+  }
+
+  .vip-stat-label {
+    @apply text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400;
+  }
+
+  .vip-stat-value {
+    @apply mt-1 text-2xl font-bold tracking-tight text-neutral-950 dark:text-white;
+  }
+}
+
+/* ASP.NET MVC Unobtrusive Validation */
+.validation-summary-valid {
+  display: none !important;
+}
+
+.field-validation-error {
+  @apply mt-1 block text-xs font-medium text-rose-600 dark:text-rose-400;
+}
+
+.input-validation-error {
+  @apply border-rose-500 focus:border-rose-500 focus:ring-rose-500/20 dark:border-rose-500;
+}
+
+/* Hide inline feedback alerts until JS mounts them into bottom-left toast stack */
+[data-alert]:not([data-toast-mounted]) {
+  display: none;
+}
+
+.vip-toast-container {
+  @apply fixed bottom-5 left-5 z-50 flex w-full max-w-sm flex-col gap-2 pointer-events-none;
+}
+
+.vip-toast-item {
+  @apply pointer-events-auto mb-0 shadow-xl backdrop-blur-md transition-all duration-300;
+}
+
+.vip-toast-item.vip-alert-success {
+  @apply border-emerald-300 bg-emerald-50/95 text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-950/95 dark:text-emerald-200;
+}
+
+.vip-toast-item.vip-alert-danger {
+  @apply border-rose-300 bg-rose-50/95 text-rose-900 dark:border-rose-500/60 dark:bg-rose-950/95 dark:text-rose-200;
+}
+
+.vip-toast-item.vip-alert-warning {
+  @apply border-neutral-300 bg-neutral-100/95 text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900/95 dark:text-neutral-100;
+}
+
+/* Right-side push panel (side drawer) */
+.vip-drawer-shell {
+  @apply flex flex-col gap-6 lg:flex-row lg:items-start;
+}
+
+.vip-drawer-main {
+  @apply min-w-0 flex-1;
+}
+
+/* .vip-drawer-backdrop {
+  @apply fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden;
+}
+
+.vip-drawer-panel {
+  @apply fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-neutral-200 bg-white shadow-2xl dark:border-neutral-800 dark:bg-neutral-900 lg:static lg:z-auto lg:w-[440px] lg:shrink-0 lg:rounded-md lg:border lg:shadow-sm;
+} */
+
+/* .vip-drawer-backdrop {
+  @apply fixed inset-0 z-40 bg-black/60 backdrop-blur-xs;
+}
+
+.vip-drawer-panel {
+  @apply fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-neutral-200 bg-white shadow-2xl dark:border-neutral-800 dark:bg-neutral-900;
+} */
+
+.vip-drawer-backdrop {
+  display: none !important;
+}
+
+.vip-drawer-panel {
+  @apply fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-neutral-200 bg-white shadow-2xl dark:border-neutral-800 dark:bg-neutral-900;
+}
+
+.vip-drawer-body .vip-card {
+  @apply border-0 bg-transparent p-0 shadow-none rounded-none;
+}
+
+.vip-drawer-body .vip-card-header {
+  @apply px-0 pt-0 pb-3;
+}
+
+.vip-drawer-body .vip-card > .p-5,
+.vip-drawer-body .vip-card > .p-6 {
+  @apply px-0 py-3;
+}
+
+.vip-drawer-body [class*="max-w-"] {
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.vip-drawer-body .grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.vip-drawer-body .grid > * {
+  grid-column: span 1 / span 1 !important;
+}
+
+/* Athletic display font strictly for the VIP logo wordmark */
+.vip-logo-font {
+  font-family: "Archivo Black", Impact, sans-serif;
+  letter-spacing: 0.1em;
+}
+
+/* Remove browser autofill pale-blue background on inputs/selects */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #171717 !important;
+  caret-color: #171717;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark textarea:-webkit-autofill,
+.dark select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #262626 inset !important;
+  -webkit-text-fill-color: #f5f5f5 !important;
+  caret-color: #f5f5f5;
+  transition: background-color 5000s ease-in-out 0s;
+}

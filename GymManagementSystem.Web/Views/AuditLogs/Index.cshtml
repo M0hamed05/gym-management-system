@@ -1,0 +1,158 @@
+@model GymManagementSystem.Web.ViewModels.AuditLogIndexViewModel
+@{
+    ViewData["Title"] = "Audit Logs";
+}
+<div class="space-y-3.5">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">Audit Logs</h1>
+        </div>
+        <span class="vip-badge vip-badge-neutral px-3 py-1">@Model.TotalCount records</span>
+    </div>
+
+    <div class="vip-card p-4">
+        <form method="get" asp-controller="AuditLogs" asp-action="Index" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
+            <div class="lg:col-span-2">
+                <label class="vip-label" for="search">Search</label>
+                <input class="vip-input"
+                       type="text"
+                       id="search"
+                       name="search"
+                       value="@Model.Search"
+                       placeholder="User, entity or entity ID" />
+            </div>
+            <div>
+                <label class="vip-label" for="operation">Operation</label>
+                <select class="vip-select" id="operation" name="operation">
+                    <option value="">All operations</option>
+                    <option value="Added" selected="@(Model.Operation == "Added")">Added</option>
+                    <option value="Modified" selected="@(Model.Operation == "Modified")">Modified</option>
+                    <option value="Deleted" selected="@(Model.Operation == "Deleted")">Deleted</option>
+                </select>
+            </div>
+            <div>
+                <label class="vip-label" for="fromDate">From date</label>
+                <input class="vip-input"
+                       type="date"
+                       id="fromDate"
+                       name="fromDate"
+                       value="@(Model.FromDate?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div>
+                <label class="vip-label" for="toDate">To date</label>
+                <input class="vip-input"
+                       type="date"
+                       id="toDate"
+                       name="toDate"
+                       value="@(Model.ToDate?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="flex gap-2">
+                <button type="submit" class="vip-btn vip-btn-primary flex-1">Filter</button>
+                <a asp-controller="AuditLogs" asp-action="Index" class="vip-btn vip-btn-outline">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="vip-card overflow-hidden">
+        <div class="vip-table-wrap">
+            <table class="vip-table">
+                <thead>
+                    <tr>
+                        <th>Date &amp; Time</th>
+                        <th>User</th>
+                        <th>Operation</th>
+                        <th>Entity</th>
+                        <th>Entity ID</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Items.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="py-10 text-center text-neutral-500 dark:text-neutral-400">
+                                No audit records found.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            var badgeClass = item.Action switch
+                            {
+                                "Added" => "vip-badge-success",
+                                "Modified" => "vip-badge-warning",
+                                "Deleted" => "vip-badge-danger",
+                                _ => "vip-badge-neutral"
+                            };
+                            <tr>
+                                <td class="whitespace-nowrap">@item.OccurredAt.ToLocalTime().ToString("dd MMM yyyy HH:mm:ss")</td>
+                                <td>@(item.UserName ?? "System")</td>
+                                <td><span class="vip-badge @badgeClass">@item.Action</span></td>
+                                <td class="font-semibold text-neutral-900 dark:text-white">@item.EntityName</td>
+                                <td><code class="rounded bg-neutral-100 px-1.5 py-0.5 text-xs dark:bg-neutral-800">@item.EntityId</code></td>
+                                <td>
+                                    <details>
+                                        <summary class="cursor-pointer text-xs font-semibold text-neutral-900 hover:underline dark:text-neutral-200">View changes</summary>
+                                        <div class="mt-2 max-w-lg space-y-2">
+                                            @if (!string.IsNullOrWhiteSpace(item.OldValues))
+                                            {
+                                                <div>
+                                                    <div class="mb-1 text-xs font-bold text-neutral-700 dark:text-neutral-300">Old values</div>
+                                                    <pre class="overflow-x-auto rounded border border-neutral-200 bg-neutral-50 p-2 text-xs whitespace-pre-wrap dark:border-neutral-700 dark:bg-neutral-800"><code>@item.OldValues</code></pre>
+                                                </div>
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(item.NewValues))
+                                            {
+                                                <div>
+                                                    <div class="mb-1 text-xs font-bold text-neutral-700 dark:text-neutral-300">New values</div>
+                                                    <pre class="overflow-x-auto rounded border border-neutral-200 bg-neutral-50 p-2 text-xs whitespace-pre-wrap dark:border-neutral-700 dark:bg-neutral-800"><code>@item.NewValues</code></pre>
+                                                </div>
+                                            }
+                                            @if (string.IsNullOrWhiteSpace(item.OldValues) && string.IsNullOrWhiteSpace(item.NewValues))
+                                            {
+                                                <span class="text-xs text-neutral-400">No value details available.</span>
+                                            }
+                                        </div>
+                                    </details>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <div class="flex items-center justify-between border-t border-neutral-200 px-5 py-3 dark:border-neutral-800">
+                <span class="text-xs text-neutral-500 dark:text-neutral-400">
+                    Page @Model.Page of @Model.TotalPages
+                </span>
+                <div class="flex gap-2">
+                    @if (Model.Page > 1)
+                    {
+                        <a class="vip-btn-sm vip-btn-outline"
+                           asp-action="Index"
+                           asp-route-page="@(Model.Page - 1)"
+                           asp-route-search="@Model.Search"
+                           asp-route-operation="@Model.Operation"
+                           asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                           asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")">Previous</a>
+                    }
+                    @if (Model.Page < Model.TotalPages)
+                    {
+                        <a class="vip-btn-sm vip-btn-outline"
+                           asp-action="Index"
+                           asp-route-page="@(Model.Page + 1)"
+                           asp-route-search="@Model.Search"
+                           asp-route-operation="@Model.Operation"
+                           asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                           asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")">Next</a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

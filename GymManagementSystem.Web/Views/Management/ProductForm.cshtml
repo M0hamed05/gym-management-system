@@ -1,0 +1,90 @@
+@model GymManagementSystem.Web.ViewModels.ProductFormViewModel
+@{
+    var isEdit = Model.Id.HasValue;
+    ViewData["Title"] = isEdit ? "Edit Product" : "Create Product";
+}
+<div class="mx-auto max-w-3xl">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">@ViewData["Title"]</h1>
+        </div>
+        <a asp-action="Products" class="vip-btn vip-btn-outline">Back to Products</a>
+    </div>
+    <div class="vip-card p-6">
+        <form asp-action="@(isEdit ? "EditProduct" : "CreateProduct")" method="post" class="space-y-4">
+            @Html.AntiForgeryToken()
+            @if (isEdit)
+            {
+                <input asp-for="Id" type="hidden" />
+            }
+            <div asp-validation-summary="All" class="vip-alert-danger"></div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label asp-for="Name" class="vip-label">Product Name</label>
+                    <input asp-for="Name" class="vip-input" required />
+                    <span asp-validation-for="Name"></span>
+                </div>
+                <div>
+                    <label asp-for="Barcode" class="vip-label">Barcode</label>
+                    <input asp-for="Barcode" class="vip-input" />
+                    <span asp-validation-for="Barcode"></span>
+                </div>
+                <div>
+                    <label asp-for="CategoryId" class="vip-label">Category</label>
+                    <select asp-for="CategoryId" class="vip-select" required>
+                        <option value="">Select category</option>
+                        @foreach (var category in Model.Categories.Where(x => x.IsActive))
+                        {
+                            <option value="@category.Id">@category.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="CategoryId"></span>
+                </div>
+                <div>
+                    <label asp-for="Description" class="vip-label">Description</label>
+                    <input asp-for="Description" class="vip-input" />
+                    <span asp-validation-for="Description"></span>
+                </div>
+                <div>
+                    <label asp-for="PurchasePrice" class="vip-label">Purchase Price (EGP)</label>
+                    <input asp-for="PurchasePrice" type="number" min="0" step="0.01" class="vip-input" required />
+                    <span asp-validation-for="PurchasePrice"></span>
+                </div>
+                <div>
+                    <label asp-for="SellingPrice" class="vip-label">Selling Price (EGP)</label>
+                    <input asp-for="SellingPrice" type="number" min="0" step="0.01" class="vip-input" required />
+                    <span asp-validation-for="SellingPrice"></span>
+                </div>
+                @if (!isEdit)
+                {
+                    <div>
+                        <label asp-for="CurrentStock" class="vip-label">Opening Stock</label>
+                        <input asp-for="CurrentStock" type="number" min="0" class="vip-input" required />
+                        <span asp-validation-for="CurrentStock"></span>
+                    </div>
+                }
+                <div>
+                    <label asp-for="MinimumStock" class="vip-label">Minimum Stock Alert</label>
+                    <input asp-for="MinimumStock" type="number" min="0" class="vip-input" required />
+                    <span asp-validation-for="MinimumStock"></span>
+                </div>
+                @if (isEdit)
+                {
+                    <div class="sm:col-span-2">
+                        <label class="flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
+                            <input asp-for="IsActive" class="vip-checkbox" />
+                            <span>Active product</span>
+                        </label>
+                    </div>
+                }
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="submit" class="vip-btn vip-btn-primary px-6">Save</button>
+                <a asp-action="Products" class="vip-btn vip-btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,149 @@
+@model GymManagementSystem.Web.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "VIP Gym Dashboard";
+}
+<div class="space-y-8">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">VIP Gym Dashboard</h1>
+        </div>
+        <div class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
+            Last updated: @Model.LastUpdated.ToString("dd MMM yyyy - hh:mm tt")
+        </div>
+    </div>
+
+    <!-- Top KPI Grid -->
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="vip-card p-5">
+            <div class="vip-stat-label">Active Members</div>
+            <div class="vip-stat-value">@Model.ActiveMembers</div>
+            <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Registered active members</p>
+        </div>
+        <div class="vip-card p-5">
+            <div class="vip-stat-label">Active Subscriptions</div>
+            <div class="vip-stat-value text-emerald-600 dark:text-emerald-400">@Model.ActiveSubscriptions</div>
+            <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Valid by date &amp; sessions</p>
+        </div>
+        <div class="vip-card p-5">
+            <div class="vip-stat-label">Expiring Soon</div>
+            <div class="vip-stat-value text-neutral-950 dark:text-white">@Model.ExpiringSubscriptions</div>
+            <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Within the next 3 days</p>
+        </div>
+        <div class="vip-card p-5">
+            <div class="vip-stat-label">Active Trainers</div>
+            <div class="vip-stat-value">@Model.ActiveTrainers</div>
+            <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Currently active trainers</p>
+        </div>
+    </div>
+
+    <!-- Attendance & Financial Summary -->
+    <div class="grid gap-6 lg:grid-cols-2">
+        <section>
+            <div class="mb-3 flex items-center justify-between">
+                <h2 class="text-base font-bold text-neutral-950 dark:text-white">Attendance Today</h2>
+                <a asp-controller="Attendance" asp-action="Index" class="text-xs font-semibold text-red-600 hover:underline dark:text-red-400">
+                    Manage Attendance &rarr;
+                </a>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div class="vip-card flex min-h-[118px] flex-col justify-between p-5">
+                    <div>
+                        <div class="vip-stat-label">Today's Check-ins</div>
+                        <div class="vip-stat-value">@Model.TodayAttendance</div>
+                    </div>
+                    <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Total records today</p>
+                </div>
+                <div class="vip-card flex min-h-[118px] flex-col justify-between p-5">
+                    <div>
+                        <div class="vip-stat-label">Currently Inside</div>
+                        <div class="vip-stat-value text-neutral-950 dark:text-white">@Model.CurrentlyInside</div>
+                    </div>
+                    <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Not yet checked out</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="mb-3 flex items-center justify-between">
+                <h2 class="text-base font-bold text-neutral-950 dark:text-white">Today's Financial Summary</h2>
+                <a asp-controller="ManagerOperations" asp-action="Index" class="text-xs font-semibold text-red-600 hover:underline dark:text-red-400">
+                    Operations &rarr;
+                </a>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div class="vip-card flex min-h-[118px] flex-col justify-between p-5">
+                    <div>
+                        <div class="vip-stat-label">Product Sales (Paid)</div>
+                        <div class="vip-stat-value text-emerald-600 dark:text-emerald-400">
+                            @Model.TodaySales.ToString("N2") <span class="text-sm font-normal text-neutral-500">EGP</span>
+                        </div>
+                    </div>
+                    <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Paid store sales today</p>
+                </div>
+                <div class="vip-card flex min-h-[118px] flex-col justify-between p-5">
+                    <div>
+                        <div class="vip-stat-label">Recorded Expenses</div>
+                        <div class="vip-stat-value text-rose-600 dark:text-rose-400">
+                            @Model.TodayExpenses.ToString("N2") <span class="text-sm font-normal text-neutral-500">EGP</span>
+                        </div>
+                    </div>
+                    <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Operational expenses today</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Inventory Alerts -->
+    <section>
+        <div class="mb-3 flex items-center justify-between">
+            <h2 class="text-base font-bold text-neutral-900 dark:text-white">Inventory Alerts</h2>
+            <a asp-controller="Management" asp-action="Inventory" class="text-xs font-semibold text-red-600 hover:underline dark:text-red-400">
+                View Inventory &rarr;
+            </a>
+        </div>
+        <div class="vip-card flex items-center justify-between gap-4 p-5">
+            <div>
+                <div class="font-semibold text-neutral-900 dark:text-white">Low-stock products</div>
+                <div class="text-sm text-neutral-500 dark:text-neutral-400">Active products at or below their minimum stock level</div>
+            </div>
+            <div class="text-3xl font-bold @(Model.LowStockProducts > 0 ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400")">
+                @Model.LowStockProducts
+            </div>
+        </div>
+    </section>
+
+    @if (User.IsInRole("GymManager"))
+    {
+        <section>
+            <h2 class="mb-3 text-base font-bold text-neutral-900 dark:text-white">Active Employees by Job Title</h2>
+            <div class="vip-card overflow-hidden">
+                @if (Model.ActiveEmployeesByJobTitle.Any())
+                {
+                    <div class="vip-table-wrap">
+                        <table class="vip-table">
+                            <thead>
+                                <tr>
+                                    <th>Job Title</th>
+                                    <th class="text-right">Active Employees</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.ActiveEmployeesByJobTitle)
+                                {
+                                    <tr>
+                                        <td class="font-medium text-neutral-900 dark:text-white">@item.JobTitle</td>
+                                        <td class="text-right font-bold">@item.Count</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="p-5 text-sm text-neutral-500 dark:text-neutral-400">No active employees have been registered yet.</p>
+                }
+            </div>
+        </section>
+    }
+</div>

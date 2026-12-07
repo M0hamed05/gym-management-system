@@ -1,0 +1,120 @@
+@model GymManagementSystem.Web.ViewModels.TrainerNotesViewModel
+@{
+    ViewData["Title"] = "Trainer Notes";
+}
+<div class="space-y-4">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">Trainer Notes</h1>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="vip-alert-success" data-alert>
+            <span>@TempData["Success"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="vip-alert-danger" data-alert>
+            <span>@TempData["Error"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+    @if (Model.Message != null)
+    {
+        <div class="vip-alert-warning">@Model.Message</div>
+    }
+    @if (Model.Message == null)
+    {
+        <div class="vip-card p-5">
+            <form asp-action="Index" method="get" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
+                <div class="lg:col-span-2">
+                    <label class="vip-label" for="memberId">Member</label>
+                    <select id="memberId" name="memberId" class="vip-select">
+                        <option value="">Select member</option>
+                        @foreach (var member in Model.Members)
+                        {
+                            <option value="@member.Value" selected="@(member.Selected ? "selected" : null)">
+                                @member.Text
+                            </option>
+                        }
+                    </select>
+                </div>
+                @if (Model.IsManager)
+                {
+                    <div class="lg:col-span-2">
+                        <label class="vip-label" for="trainerId">Trainer</label>
+                        <select id="trainerId" name="trainerId" class="vip-select">
+                            <option value="">All trainers</option>
+                            @foreach (var trainer in Model.Trainers)
+                            {
+                                <option value="@trainer.Value" selected="@(trainer.Selected ? "selected" : null)">
+                                    @trainer.Text
+                                </option>
+                            }
+                        </select>
+                    </div>
+                }
+                <div>
+                    <button type="submit" class="vip-btn vip-btn-primary w-full">View Notes</button>
+                </div>
+            </form>
+        </div>
+
+        @if (!Model.IsManager && Model.SelectedMemberId.HasValue)
+        {
+            <div class="vip-card overflow-hidden">
+                <div class="vip-card-header">
+                    <h2 class="text-base font-bold text-neutral-900 dark:text-white">Add New Note</h2>
+                </div>
+                <div class="p-5">
+                    <form asp-action="Add" method="post" class="space-y-4">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="memberId" value="@Model.SelectedMemberId" />
+                        <div>
+                            <label class="vip-label" for="content">Note</label>
+                            <textarea id="content" name="content" class="vip-textarea"
+                                      rows="4" maxlength="3000" required
+                                      placeholder="Write training observations, progress, or recommendations..."></textarea>
+                        </div>
+                        <button type="submit" class="vip-btn vip-btn-primary px-6">Save Note</button>
+                    </form>
+                </div>
+            </div>
+        }
+
+        <div class="vip-card overflow-hidden">
+            <div class="vip-card-header">
+                <h2 class="text-base font-bold text-neutral-900 dark:text-white">Notes History</h2>
+            </div>
+            <div class="p-5">
+                @if (!Model.SelectedMemberId.HasValue)
+                {
+                    <p class="text-sm text-neutral-500 dark:text-neutral-400">Select a member above to view training notes.</p>
+                }
+                else if (Model.Notes.Count == 0)
+                {
+                    <p class="text-sm text-neutral-500 dark:text-neutral-400">No notes have been recorded for this member yet.</p>
+                }
+                else
+                {
+                    <div class="divide-y divide-neutral-100 dark:divide-neutral-800">
+                        @foreach (var note in Model.Notes)
+                        {
+                            <div class="py-3.5 first:pt-0 last:pb-0">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-semibold text-neutral-900 dark:text-white">@note.TrainerName</span>
+                                    <span class="text-xs text-neutral-400">@note.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+                                </div>
+                                <p class="mt-1.5 whitespace-pre-wrap text-sm text-neutral-600 dark:text-neutral-300">@note.Content</p>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

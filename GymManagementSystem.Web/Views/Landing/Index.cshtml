@@ -1,0 +1,336 @@
+@{
+    ViewData["Title"] = "VIP Gym - Your Fitness Starts Here";
+}
+
+<div class="space-y-20 py-2">
+    <!-- Hero Section (Centered content, user background.jpg) -->
+    <section id="hero" class="relative flex min-h-[500px] items-center justify-center overflow-hidden rounded-md border border-neutral-800 bg-neutral-950 text-white shadow-xl scroll-mt-24">
+        <div class="absolute inset-0 bg-cover bg-center"
+             style="background-image: url('/images/background.jpg');"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-black/80"></div>
+
+        <div class="relative mx-auto flex max-w-3xl flex-col items-center justify-center px-6 py-16 text-center sm:px-12 sm:py-24">
+            <span class="inline-flex items-center rounded border border-red-500/40 bg-red-600/20 px-4 py-1 text-xs font-bold uppercase tracking-widest text-red-400 backdrop-blur-xs">
+                VIP GYM &bull; TRAIN SMARTER. GET STRONGER.
+            </span>
+            <h1 class="mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
+                Build Your Best Self.<br />
+                <span class="text-red-500">One Workout</span> at a Time.
+            </h1>
+            <p class="mt-5 max-w-xl text-base leading-relaxed text-neutral-200 sm:text-lg">
+                Welcome to <strong class="text-white">VIP Gym</strong> &mdash; where expert coaching, structured membership plans,
+                and real-time progress tracking come together in one calm, focused space.
+            </p>
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <a asp-controller="Account" asp-action="Register"
+                   class="vip-btn vip-btn-primary rounded px-6 py-3 text-base">
+                    Join VIP Gym
+                </a>
+                <a asp-controller="Account" asp-action="Login"
+                   class="vip-btn rounded border border-white/30 bg-white/10 px-6 py-3 text-base text-white backdrop-blur-xs hover:bg-white/20 focus:ring-white">
+                    Member Login
+                </a>
+            </div>
+            <div class="mt-10 flex flex-wrap items-center justify-center gap-6 text-sm text-neutral-200">
+                <span><strong class="text-white">Expert</strong> Trainers</span>
+                <span class="text-neutral-500">&bull;</span>
+                <span><strong class="text-white">Personal</strong> Guidance</span>
+                <span class="text-neutral-500">&bull;</span>
+                <span><strong class="text-white">Progress</strong> Tracking</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section (About VIP Gym itself) -->
+    <section id="about" class="scroll-mt-24">
+        <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
+            <div class="lg:col-span-5">
+                <span class="text-xs font-bold uppercase tracking-widest text-red-600 dark:text-red-400">About VIP</span>
+                <h2 class="mt-2 text-3xl font-bold tracking-tight text-neutral-950 dark:text-white">
+                    A Focused Space Built for Real Strength and Consistency
+                </h2>
+                <p class="mt-4 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400 sm:text-base">
+                    VIP Gym is a dedicated fitness club built for people who take their training seriously.
+                    With well-maintained strength and conditioning equipment, attentive coaches, and a calm,
+                    uncluttered atmosphere, we give every member the structure and support needed to show up
+                    consistently and achieve lasting results.
+                </p>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-3 lg:col-span-7">
+                <div class="vip-card p-5">
+                    <div class="text-xs font-bold uppercase tracking-wider text-neutral-400">01</div>
+                    <h3 class="mt-2 text-base font-bold text-neutral-950 dark:text-white">Strength &amp; Conditioning Floor</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                        Dedicated free-weight zones, strength machines, and cardio stations kept clean and ready for daily sessions.
+                    </p>
+                </div>
+                <div class="vip-card p-5">
+                    <div class="text-xs font-bold uppercase tracking-wider text-neutral-400">02</div>
+                    <h3 class="mt-2 text-base font-bold text-neutral-950 dark:text-white">Attentive Personal Coaches</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                        Trainers who guide your form, respect injury limits, and follow your progress closely every week.
+                    </p>
+                </div>
+                <div class="vip-card p-5">
+                    <div class="text-xs font-bold uppercase tracking-wider text-neutral-400">03</div>
+                    <h3 class="mt-2 text-base font-bold text-neutral-950 dark:text-white">Body &amp; Nutrition Support</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                        Periodic InBody assessments, tailored meal guidance, and quality on-site supplements under one roof.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="scroll-mt-24">
+        <div class="mx-auto max-w-2xl text-center">
+            <span class="text-xs font-bold uppercase tracking-widest text-red-600 dark:text-red-400">Services</span>
+            <h2 class="mt-2 text-3xl font-bold tracking-tight text-neutral-950 dark:text-white">
+                Focused Services for Every Member
+            </h2>
+            <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400 sm:text-base">
+                Clear plans, dedicated personal trainers, body composition tracking, and on-site essentials.
+            </p>
+        </div>
+
+        <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="vip-card flex flex-col justify-between p-6 transition hover:-translate-y-0.5 hover:shadow-md">
+                <div>
+                    <span class="vip-badge vip-badge-neutral">Memberships</span>
+                    <h3 class="mt-4 text-lg font-bold text-neutral-950 dark:text-white">Flexible Plans &amp; Freezes</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                        Plans tracked by time and sessions, 3-day advance WhatsApp and portal renewal reminders, plus free freezes once every two months.
+                    </p>
+                </div>
+            </div>
+
+            <div class="vip-card flex flex-col justify-between p-6 transition hover:-translate-y-0.5 hover:shadow-md">
+                <div>
+                    <span class="vip-badge vip-badge-neutral">Coaching</span>
+                    <h3 class="mt-4 text-lg font-bold text-neutral-950 dark:text-white">Personal Training</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                        General workouts included on 3+ month packages alongside optional private coaching, dated workout notes, and trainer-switch support.
+                    </p>
+                </div>
+            </div>
+
+            <div class="vip-card flex flex-col justify-between p-6 transition hover:-translate-y-0.5 hover:shadow-md">
+                <div>
+                    <span class="vip-badge vip-badge-neutral">Nutrition</span>
+                    <h3 class="mt-4 text-lg font-bold text-neutral-950 dark:text-white">InBody &amp; AI Diet Plans</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                        Free periodic InBody measurements every 3 months and paid AI meal plans with grams, macros, and substitutes approved by your trainer.
+                    </p>
+                </div>
+            </div>
+
+            <div class="vip-card flex flex-col justify-between p-6 transition hover:-translate-y-0.5 hover:shadow-md">
+                <div>
+                    <span class="vip-badge vip-badge-neutral">Reception Store</span>
+                    <h3 class="mt-4 text-lg font-bold text-neutral-950 dark:text-white">Supplements &amp; Gear</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                        Full-container supplements (protein, creatine), 2L water, beverages, and gym accessoriesâ€”with usage FAQs written by our trainers.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section (including Why Train With VIP inside) -->
+    <section id="features" class="scroll-mt-24 rounded-md border border-neutral-200 bg-white p-6 sm:p-10 dark:border-neutral-800 dark:bg-neutral-900">
+        <div class="mx-auto max-w-2xl text-center">
+            <span class="text-xs font-bold uppercase tracking-widest text-red-600 dark:text-red-400">Platform Features</span>
+            <h2 class="mt-2 text-3xl font-bold tracking-tight text-neutral-950 dark:text-white">
+                Smart Tools Built Into Your Experience
+            </h2>
+            <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400 sm:text-base">
+                Real-time visibility for members, focused workflows for trainers, and accountable operations at the desk.
+            </p>
+        </div>
+
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="rounded border border-neutral-200 bg-neutral-50 p-5 dark:border-neutral-800 dark:bg-neutral-950/60">
+                <h3 class="text-base font-bold text-neutral-950 dark:text-white">Entrance QR &amp; Barcode Check-In</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                    Self-register from the entrance QR code, get approved at reception, and scan your personal barcode for instant entry.
+                </p>
+            </div>
+            <div class="rounded border border-neutral-200 bg-neutral-50 p-5 dark:border-neutral-800 dark:bg-neutral-950/60">
+                <h3 class="text-base font-bold text-neutral-950 dark:text-white">Live Crowd Occupancy</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                    Check the approximate live occupancy inside the gym from your Member Portal before you arrive.
+                </p>
+            </div>
+            <div class="rounded border border-neutral-200 bg-neutral-50 p-5 dark:border-neutral-800 dark:bg-neutral-950/60">
+                <h3 class="text-base font-bold text-neutral-950 dark:text-white">Member Self-Service Portal</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                    Priority-first dashboard showing workout &amp; diet plans, personal barcode, remaining days/sessions, and InBody charts.
+                </p>
+            </div>
+            <div class="rounded border border-neutral-200 bg-neutral-50 p-5 dark:border-neutral-800 dark:bg-neutral-950/60">
+                <h3 class="text-base font-bold text-neutral-950 dark:text-white">Online Freeze &amp; Trainer Requests</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                    Request a subscription freeze with an optional prescription or switch to another trainer under 80% capacity online.
+                </p>
+            </div>
+            <div class="rounded border border-neutral-200 bg-neutral-50 p-5 dark:border-neutral-800 dark:bg-neutral-950/60">
+                <h3 class="text-base font-bold text-neutral-950 dark:text-white">Trainer-Verified AI Diets</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                    AI calculates meals, macros in grams, and food substitutes from your InBody dataâ€”always approved by your trainer first.
+                </p>
+            </div>
+            <div class="rounded border border-neutral-200 bg-neutral-50 p-5 dark:border-neutral-800 dark:bg-neutral-950/60">
+                <h3 class="text-base font-bold text-neutral-950 dark:text-white">Injury Alerts &amp; Safety First</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                    Trainers see clear red injury alerts, medical history, and past notes so every session stays safe and tailored.
+                </p>
+            </div>
+        </div>
+
+        <!-- Inside Features: Why Train With VIP -->
+        <div class="mt-12 border-t border-neutral-200 pt-10 dark:border-neutral-800">
+            <div class="mx-auto max-w-2xl text-center">
+                <span class="text-xs font-bold uppercase tracking-widest text-red-600 dark:text-red-400">Why Train With VIP</span>
+                <h3 class="mt-2 text-2xl font-bold tracking-tight text-neutral-950 dark:text-white">
+                    Everything You Need to Move Forward
+                </h3>
+                <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
+                    A clear, supportive fitness experience from your very first visit.
+                </p>
+            </div>
+
+            <div class="mt-8 grid gap-6 md:grid-cols-3">
+                <div class="vip-card p-6 transition hover:-translate-y-0.5 hover:shadow-md">
+                    <div class="mb-4 flex h-11 w-11 items-center justify-center rounded bg-red-600 text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </div>
+                    <h4 class="text-lg font-bold text-neutral-950 dark:text-white">80% Trainer Capacity Cap</h4>
+                    <p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                        Trainers are capped at 80% capacity for focused attentionâ€”with seamless substitute and redistribution backup if a coach is away.
+                    </p>
+                </div>
+
+                <div class="vip-card p-6 transition hover:-translate-y-0.5 hover:shadow-md">
+                    <div class="mb-4 flex h-11 w-11 items-center justify-center rounded bg-red-600 text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        </svg>
+                    </div>
+                    <h4 class="text-lg font-bold text-neutral-950 dark:text-white">Track Your Progress</h4>
+                    <p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                        Keep an eye on your membership days, remaining sessions, check-in history, dated trainer notes, and InBody charts without asking at the desk.
+                    </p>
+                </div>
+
+                <div class="vip-card p-6 transition hover:-translate-y-0.5 hover:shadow-md">
+                    <div class="mb-4 flex h-11 w-11 items-center justify-center rounded bg-red-600 text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h4 class="text-lg font-bold text-neutral-950 dark:text-white">Fair &amp; Transparent Policies</h4>
+                    <p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                        Cash-only clarity, free freezes that save your days, and automated 3-day advance expiry alerts keep every subscription straightforward.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="scroll-mt-24">
+        <div class="mx-auto max-w-2xl text-center">
+            <span class="text-xs font-bold uppercase tracking-widest text-red-600 dark:text-red-400">FAQ</span>
+            <h2 class="mt-2 text-3xl font-bold tracking-tight text-neutral-950 dark:text-white">
+                Frequently Asked Questions
+            </h2>
+            <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400 sm:text-base">
+                Straight answers about VIP memberships, freezes, trainers, nutrition, and payments.
+            </p>
+        </div>
+
+        <div class="mx-auto mt-10 max-w-3xl space-y-3">
+            <details class="vip-card group p-5" open>
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-neutral-950 dark:text-white">
+                    <span>How do I register and check in at VIP Gym?</span>
+                    <span class="text-neutral-400 transition group-open:rotate-45">+</span>
+                </summary>
+                <p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                    Scan the entrance QR code to submit your name, mobile, age, height, weight, goal, and medical historyâ€”or register directly at reception. Once reception approves your profile and collects cash payment, you receive a personal barcode for fast check-in.
+                </p>
+            </details>
+
+            <details class="vip-card group p-5">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-neutral-950 dark:text-white">
+                    <span>How do subscription freezes work?</span>
+                    <span class="text-neutral-400 transition group-open:rotate-45">+</span>
+                </summary>
+                <p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                    Membership freezes are free and can be requested once every two months through your Member Portal with a reason and optional prescription. After manager approval, your remaining days and sessions are saved and automatically resume on your freeze end date.
+                </p>
+            </details>
+
+            <details class="vip-card group p-5">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-neutral-950 dark:text-white">
+                    <span>Can I change my assigned trainer later?</span>
+                    <span class="text-neutral-400 transition group-open:rotate-45">+</span>
+                </summary>
+                <p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                    Yes. You can switch trainers online from your Member Portal as long as the new trainer is currently below the 80% trainee capacity limit.
+                </p>
+            </details>
+
+            <details class="vip-card group p-5">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-neutral-950 dark:text-white">
+                    <span>Are InBody scans and AI diet plans included?</span>
+                    <span class="text-neutral-400 transition group-open:rotate-45">+</span>
+                </summary>
+                <p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                    Periodic InBody measurements and subscription freezes are free, and general workout guidance is free on 3+ month packages. Personalized AI diet plans (with exact calories, macros in grams, and food substitutes) and private training are paid servicesâ€”and every AI diet is reviewed and approved by a trainer before it appears in your portal.
+                </p>
+            </details>
+
+            <details class="vip-card group p-5">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-neutral-950 dark:text-white">
+                    <span>What payment methods and store returns are supported?</span>
+                    <span class="text-neutral-400 transition group-open:rotate-45">+</span>
+                </summary>
+                <p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                    VIP Gym accepts cash-only payments at reception for subscriptions, renewals, supplements, beverages, and accessories (cards and online transfers are not used). Store returns apply strictly to unused, unopened products.
+                </p>
+            </details>
+
+            <details class="vip-card group p-5">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-neutral-950 dark:text-white">
+                    <span>What information is shown inside the Member Portal?</span>
+                    <span class="text-neutral-400 transition group-open:rotate-45">+</span>
+                </summary>
+                <p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                    Your portal shows priority info first: active workout and approved diet plans with trainer notes, your personal barcode, remaining days and sessions, approximate live gym occupancy, personal details, InBody progress chart, and trainer product-usage FAQs.
+                </p>
+            </details>
+        </div>
+    </section>
+
+    <!-- Bottom CTA Section -->
+    <section class="rounded-md border border-neutral-800 bg-neutral-950 px-6 py-12 text-center text-white shadow-lg sm:px-12">
+        <div class="vip-logo-font mx-auto inline-flex items-center justify-center rounded bg-red-600 px-4 py-1 text-2xl leading-none text-white">
+            VIP
+        </div>
+        <h2 class="mt-4 text-3xl font-bold tracking-tight">Ready to Start at VIP Gym?</h2>
+        <p class="mt-2 text-neutral-300">Create your member account, choose an available trainer, and get your check-in barcode.</p>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <a asp-controller="Account" asp-action="Register"
+               class="vip-btn vip-btn-primary rounded px-8 py-3 text-base">
+                Create Your Account
+            </a>
+            <a asp-controller="Account" asp-action="Login"
+               class="vip-btn rounded-md border border-white/25 bg-white/10 px-8 py-3 text-base text-white hover:bg-white/20 focus:ring-white">
+                Member Login
+            </a>
+        </div>
+    </section>
+</div>

@@ -1,0 +1,124 @@
+@model GymManagementSystem.Web.ViewModels.InventoryPageViewModel
+@{
+    ViewData["Title"] = "Inventory";
+}
+<div class="space-y-4">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">Inventory Management</h1>
+            <a asp-action="Analytics" class="vip-btn vip-btn-primary">View Analytics</a>
+        </div>
+        <a asp-action="Products" class="vip-btn vip-btn-outline">Manage Products</a>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+        <div class="vip-card p-5">
+            <div class="vip-stat-label">Total Products</div>
+            <div class="vip-stat-value">@Model.Inventory.Count</div>
+        </div>
+        <div class="vip-card p-5">
+            <div class="vip-stat-label">Low Stock Products</div>
+            <div class="vip-stat-value @(Model.LowStock.Count > 0 ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400")">
+                @Model.LowStock.Count
+            </div>
+        </div>
+    </div>
+
+    <div class="vip-card overflow-hidden">
+        <div class="vip-card-header">
+            <h2 class="text-base font-bold text-neutral-900 dark:text-white">Low Stock Alerts</h2>
+        </div>
+        @if (!Model.LowStock.Any())
+        {
+            <p class="p-6 text-sm text-neutral-500 dark:text-neutral-400">No low stock products.</p>
+        }
+        else
+        {
+            <div class="vip-table-wrap">
+                <table class="vip-table">
+                    <thead>
+                        <tr><th>Product</th><th>Barcode</th><th>Current Stock</th><th>Minimum Stock</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.LowStock)
+                        {
+                            <tr>
+                                <td class="font-semibold text-neutral-900 dark:text-white">@item.ProductName</td>
+                                <td>@(item.Barcode ?? "-")</td>
+                                <td class="font-bold text-rose-600 dark:text-rose-400">@item.CurrentStock</td>
+                                <td>@item.MinimumStock</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="vip-card overflow-hidden">
+        <div class="vip-card-header">
+            <h2 class="text-base font-bold text-neutral-900 dark:text-white">Current Inventory</h2>
+        </div>
+        <div class="vip-table-wrap">
+            <table class="vip-table">
+                <thead>
+                    <tr><th>Product</th><th>Barcode</th><th>Current Stock</th><th>Minimum Stock</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Inventory)
+                    {
+                        <tr>
+                            <td class="font-semibold text-neutral-900 dark:text-white">@item.ProductName</td>
+                            <td>@(item.Barcode ?? "-")</td>
+                            <td>@item.CurrentStock</td>
+                            <td>@item.MinimumStock</td>
+                            <td>
+                                @if (item.IsLowStock)
+                                {
+                                    <span class="vip-badge vip-badge-danger">Low Stock</span>
+                                }
+                                else
+                                {
+                                    <span class="vip-badge vip-badge-success">Normal</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="vip-card overflow-hidden">
+        <div class="vip-card-header">
+            <h2 class="text-base font-bold text-neutral-900 dark:text-white">Stock Movement History</h2>
+        </div>
+        @if (!Model.Movements.Any())
+        {
+            <p class="p-6 text-sm text-neutral-500 dark:text-neutral-400">No stock movements recorded.</p>
+        }
+        else
+        {
+            <div class="vip-table-wrap">
+                <table class="vip-table">
+                    <thead>
+                        <tr><th>Date</th><th>Product</th><th>Movement</th><th>Quantity</th><th>Reference</th><th>Notes</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Movements)
+                        {
+                            <tr>
+                                <td class="whitespace-nowrap">@item.MovementDate.ToString("dd MMM yyyy HH:mm")</td>
+                                <td class="font-semibold text-neutral-900 dark:text-white">@item.ProductName</td>
+                                <td>@item.MovementType</td>
+                                <td class="font-semibold">@item.Quantity</td>
+                                <td>@(item.ReferenceNumber ?? "-")</td>
+                                <td>@(item.Notes ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,163 @@
+﻿@model GymManagementSystem.Web.ViewModels.AttendanceIndexViewModel
+@{
+    ViewData["Title"] = "Attendance";
+    string mode = Model.FilterMode ?? "inside";
+}
+<div class="space-y-4">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">Attendance Management</h1>
+            <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Default view shows people currently inside the gym today. Past open sessions are auto-closed.</p>
+        </div>
+        <a asp-controller="Home" asp-action="Index" class="vip-btn vip-btn-outline">Back to Dashboard</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="vip-alert-success" data-alert>
+            <span>@TempData["Success"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="vip-alert-danger" data-alert>
+            <span>@TempData["Error"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+
+    <div class="grid gap-4 md:grid-cols-3">
+        <div class="vip-card p-5">
+            <div class="vip-stat-label">Currently Inside (Today)</div>
+            <div class="vip-stat-value text-neutral-950 dark:text-white">@Model.CurrentOccupancy</div>
+        </div>
+        <div class="vip-card p-5">
+            <div class="vip-stat-label">Records Shown</div>
+            <div class="vip-stat-value">@Model.Records.Count</div>
+        </div>
+        <div class="vip-card p-5">
+            <div class="vip-stat-label">Selected Date</div>
+            <div class="mt-1 text-xl font-bold text-neutral-900 dark:text-white">@(Model.FilterDate?.ToString("dd MMM yyyy") ?? DateTime.Today.ToString("dd MMM yyyy"))</div>
+        </div>
+    </div>
+
+    <div class="vip-card overflow-hidden">
+        <div class="vip-card-header">
+            <h2 class="text-base font-bold text-neutral-900 dark:text-white">Register Member Check-in</h2>
+        </div>
+        <div class="p-5">
+            <form asp-action="CheckIn" method="post" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                @Html.AntiForgeryToken()
+                <div class="flex-1">
+                    <label for="searchTerm" class="vip-label">Barcode, member name, phone, or member ID</label>
+                    <input type="text" id="searchTerm" name="searchTerm" class="vip-input" placeholder="Scan barcode or enter member details" required autofocus />
+                </div>
+                <button type="submit" class="vip-btn vip-btn-primary sm:px-8">Check In</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="vip-card overflow-hidden">
+        <div class="vip-card-header flex-col items-start gap-3 sm:flex-row sm:items-center">
+            <div>
+                <h2 class="text-base font-bold text-neutral-900 dark:text-white">Attendance Records</h2>
+                <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">Filter by day or view status.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <a asp-action="Index" asp-route-mode="inside" class="vip-btn-sm @(mode=="inside" ? "vip-btn-primary" : "vip-btn-outline")">Inside Now</a>
+                <a asp-action="Index" asp-route-mode="all" asp-route-date="@Model.DateFilterInput" class="vip-btn-sm @(mode=="all" ? "vip-btn-primary" : "vip-btn-outline")">All (Day)</a>
+                <a asp-action="Index" asp-route-mode="completed" asp-route-date="@Model.DateFilterInput" class="vip-btn-sm @(mode=="completed" ? "vip-btn-primary" : "vip-btn-outline")">Completed</a>
+            </div>
+        </div>
+        <div class="border-b border-neutral-200 p-4 dark:border-neutral-800">
+            <form asp-action="Index" method="get" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <input type="hidden" name="mode" value="@mode" />
+                <div>
+                    <label class="vip-label">Day filter</label>
+                    <input type="date" name="date" value="@Model.DateFilterInput" class="vip-input" />
+                </div>
+                <button type="submit" class="vip-btn vip-btn-outline">Apply</button>
+                <a asp-action="Index" asp-route-mode="inside" class="vip-btn vip-btn-outline">Today / Inside</a>
+            </form>
+        </div>
+
+        @if (Model.Records.Count == 0)
+        {
+            <div class="p-10 text-center">
+                <p class="font-medium text-neutral-600 dark:text-neutral-300">No attendance records found</p>
+                <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Try a different day or filter.</p>
+            </div>
+        }
+        else
+        {
+            <div class="vip-table-wrap">
+                <table class="vip-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Member</th>
+                            <th>Phone</th>
+                            <th>Check In</th>
+                            <th>Check Out</th>
+                            <th>Status</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var record in Model.Records)
+                        {
+                            var isInside = !record.CheckOutTime.HasValue;
+                            <tr>
+                                <td class="whitespace-nowrap">@record.AttendanceDate.ToString("dd MMM yyyy")</td>
+                                <td class="font-semibold text-neutral-900 dark:text-white">@record.MemberName</td>
+                                <td>@record.Phone</td>
+                                <td class="whitespace-nowrap">@record.CheckInTime.ToLocalTime().ToString("hh:mm tt")</td>
+                                <td class="whitespace-nowrap">
+                                    @if (record.CheckOutTime.HasValue)
+                                    {
+                                        @record.CheckOutTime.Value.ToLocalTime().ToString("hh:mm tt")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-neutral-400">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (isInside)
+                                    {
+                                        <span class="vip-badge vip-badge-success">Inside Gym</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="vip-badge vip-badge-neutral">Completed</span>
+                                    }
+                                </td>
+                                <td class="text-right">
+                                    @if (isInside && record.AttendanceDate == DateOnly.FromDateTime(DateTime.Today))
+                                    {
+                                        <form asp-action="CheckOut" method="post" class="inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="memberId" value="@record.MemberId" />
+                                            <input type="hidden" name="date" value="@Model.DateFilterInput" />
+                                            <input type="hidden" name="mode" value="@mode" />
+                                            <button type="submit" class="vip-btn-sm vip-btn-danger-outline">Check Out</button>
+                                        </form>
+                                    }
+                                    else if (isInside)
+                                    {
+                                        <span class="text-xs text-amber-600">Open (past day)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-xs text-neutral-400">Done</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

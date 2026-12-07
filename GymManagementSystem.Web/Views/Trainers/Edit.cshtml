@@ -1,0 +1,48 @@
+@model GymManagementSystem.Application.DTOs.Trainers.UpdateTrainerDto
+@{
+    ViewData["Title"] = "Edit Trainer";
+}
+<div class="mx-auto max-w-2xl">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">Edit Trainer</h1>
+        </div>
+        <a asp-action="Index" class="vip-btn vip-btn-outline">Back to Trainers</a>
+    </div>
+    <div class="vip-card p-6">
+        <form asp-action="Edit" method="post" class="space-y-4">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="vip-alert-danger"></div>
+            <div>
+                <label asp-for="FullName" class="vip-label">Full Name</label>
+                <input asp-for="FullName" class="vip-input" required maxlength="150" />
+                <span asp-validation-for="FullName"></span>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label asp-for="Phone" class="vip-label">Phone</label>
+                    <input asp-for="Phone" class="vip-input" required maxlength="20" />
+                    <span asp-validation-for="Phone"></span>
+                </div>
+                <div>
+                    <label asp-for="Email" class="vip-label">Email</label>
+                    <input asp-for="Email" type="email" class="vip-input" />
+                    <span asp-validation-for="Email"></span>
+                </div>
+            </div>
+            <div>
+                <label asp-for="MaxMembersCapacity" class="vip-label">Maximum Capacity</label>
+                <input asp-for="MaxMembersCapacity" type="number" min="1" class="vip-input" required />
+                <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Capacity cannot be reduced below current assignments under the 80% rule.</p>
+                <span asp-validation-for="MaxMembersCapacity"></span>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="submit" class="vip-btn vip-btn-primary px-6">Save Changes</button>
+                <a asp-action="Index" class="vip-btn vip-btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,73 @@
+@model GymManagementSystem.Application.DTOs.MembershipPlans.UpdateMembershipPlanDto
+@using GymManagementSystem.Domain.Enums
+@{
+    ViewData["Title"] = "Edit Membership Plan";
+}
+<div class="mx-auto max-w-2xl">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">Edit Membership Plan</h1>
+        </div>
+        <a asp-action="Index" class="vip-btn vip-btn-outline">Back to Plans</a>
+    </div>
+    <div class="vip-card p-6">
+        <form asp-action="Edit" asp-route-id="@ViewBag.PlanId" method="post" class="space-y-4">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="vip-alert-danger"></div>
+            <div>
+                <label asp-for="Name" class="vip-label">Plan Name</label>
+                <input asp-for="Name" class="vip-input" required maxlength="150" />
+                <span asp-validation-for="Name"></span>
+            </div>
+            <div>
+                <label asp-for="Description" class="vip-label">Description</label>
+                <textarea asp-for="Description" class="vip-textarea" rows="3"></textarea>
+                <span asp-validation-for="Description"></span>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label asp-for="Type" class="vip-label">Membership Type</label>
+                    <select asp-for="Type" asp-items="Html.GetEnumSelectList<MembershipType>()"
+                            class="vip-select" id="planType"></select>
+                    <span asp-validation-for="Type"></span>
+                </div>
+                <div>
+                    <label asp-for="Price" class="vip-label">Price (EGP)</label>
+                    <input asp-for="Price" type="number" class="vip-input" min="0" step="0.01" required />
+                    <span asp-validation-for="Price"></span>
+                </div>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div id="durationGroup">
+                    <label asp-for="DurationInDays" class="vip-label">Duration (Days)</label>
+                    <input asp-for="DurationInDays" type="number" class="vip-input" min="1" />
+                    <span asp-validation-for="DurationInDays"></span>
+                </div>
+                <div id="sessionsGroup">
+                    <label asp-for="TotalSessions" class="vip-label">Total Sessions</label>
+                    <input asp-for="TotalSessions" type="number" class="vip-input" min="1" />
+                    <span asp-validation-for="TotalSessions"></span>
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="submit" class="vip-btn vip-btn-primary px-6">Save Changes</button>
+                <a asp-action="Index" class="vip-btn vip-btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const planType = document.getElementById("planType");
+        const durationGroup = document.getElementById("durationGroup");
+        const sessionsGroup = document.getElementById("sessionsGroup");
+        function updatePlanFields() {
+            const type = planType.value;
+            durationGroup.style.display = type === "0" || type === "2" ? "" : "none";
+            sessionsGroup.style.display = type === "1" || type === "2" ? "" : "none";
+        }
+        planType.addEventListener("change", updatePlanFields);
+        updatePlanFields();
+    </script>
+}

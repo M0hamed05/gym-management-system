@@ -1,0 +1,127 @@
+﻿@model GymManagementSystem.Web.ViewModels.MemberIndexViewModel
+@{
+    ViewData["Title"] = "Members";
+}
+<div class="space-y-3.5">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">Members</h1>
+        </div>
+        <a asp-action="Create" data-vip-drawer-trigger data-drawer-title="Add New Member" class="vip-btn vip-btn-primary">+ Add New Member</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="vip-alert-success" data-alert>
+            <span>@TempData["Success"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="vip-alert-danger" data-alert>
+            <span>@TempData["Error"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+
+    <div class="vip-card p-4">
+        <form asp-action="Index" method="get" class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <input type="text"
+                   name="search"
+                   value="@Model.Search"
+                   class="vip-input flex-1"
+                   placeholder="Search by name, phone, email or barcode..." />
+            <div class="flex gap-2">
+                <button type="submit" class="vip-btn vip-btn-dark">Search</button>
+                <a asp-action="Index" class="vip-btn vip-btn-outline">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="vip-card overflow-hidden">
+        <!-- <div class="vip-card-header">
+            <span class="font-bold text-neutral-900 dark:text-white">Members List</span>
+            <span class="vip-badge vip-badge-neutral">@Model.Members.Count total</span>
+        </div> -->
+        <div class="vip-table-wrap">
+            <table class="vip-table">
+                <thead>
+                    <tr>
+                        <th>Member ID</th>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Barcode</th>
+                        <th>Status</th>
+                        <th>Registered</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Members.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="8" class="py-10 text-center text-neutral-500 dark:text-neutral-400">
+                                No members found.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var member in Model.Members)
+                        {
+                            <tr>
+                                <td><code class="text-xs">@member.Id.ToString("N").Substring(0, 12).ToUpperInvariant()</code></td>
+                                <td class="font-semibold text-neutral-900 dark:text-white">@member.FullName</td>
+                                <td>@member.Phone</td>
+                                <td>@(member.Email ?? "-")</td>
+                                <td><code class="rounded bg-neutral-100 px-2 py-0.5 text-xs dark:bg-neutral-800">@member.Barcode</code></td>
+                                <td>
+                                    @if (member.IsActive)
+                                    {
+                                        <span class="vip-badge vip-badge-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="vip-badge vip-badge-neutral">Inactive</span>
+                                    }
+                                </td>
+                                <td class="whitespace-nowrap">@member.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                                <td class="text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center gap-1.5">
+                                        @if (User.IsInRole("GymManager") || User.IsInRole("Receptionist"))
+                                        {
+                                            <a asp-action="Edit"
+                                               asp-route-id="@member.Id"
+                                               data-vip-drawer-trigger
+                                               data-drawer-title="Edit Member"
+                                               class="vip-btn-sm vip-btn-outline">Edit</a>
+                                        }
+                                        @if (User.IsInRole("GymManager"))
+                                        {
+                                            @if (member.IsActive)
+                                            {
+                                                <form asp-action="Deactivate"
+                                                      asp-route-id="@member.Id"
+                                                      method="post"
+                                                      class="inline"
+                                                      onsubmit="return confirm('Remove this member from active gym operations? Historical records will be preserved.');">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="vip-btn-sm vip-btn-danger-outline">
+                                                        Delete / Disable
+                                                    </button>
+                                                </form>
+                                            }
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+

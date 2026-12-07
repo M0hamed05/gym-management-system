@@ -1,0 +1,55 @@
+@model GymManagementSystem.Application.DTOs.Trainers.CreateTrainerDto
+@{
+    ViewData["Title"] = "Add Trainer";
+}
+<div class="mx-auto max-w-2xl">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">Add Trainer</h1>
+        </div>
+        <a asp-action="Index" class="vip-btn vip-btn-outline">Back to Trainers</a>
+    </div>
+    <div class="vip-card p-6">
+        <form asp-action="Create" method="post" class="space-y-4">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="vip-alert-danger"></div>
+            <div>
+                <label asp-for="FullName" class="vip-label">Full Name</label>
+                <input asp-for="FullName" class="vip-input" required maxlength="150" />
+                <span asp-validation-for="FullName"></span>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label asp-for="Phone" class="vip-label">Phone</label>
+                    <input asp-for="Phone" class="vip-input" required maxlength="20" />
+                    <span asp-validation-for="Phone"></span>
+                </div>
+                <div>
+                    <label asp-for="Email" class="vip-label">Email</label>
+                    <input asp-for="Email" type="email" class="vip-input" />
+                    <span asp-validation-for="Email"></span>
+                </div>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label asp-for="MaxMembersCapacity" class="vip-label">Maximum Capacity</label>
+                    <input asp-for="MaxMembersCapacity" type="number" min="1" class="vip-input" required />
+                    <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Allowed assignment limit is 80% of this capacity.</p>
+                    <span asp-validation-for="MaxMembersCapacity"></span>
+                </div>
+                <div>
+                    <label asp-for="BaseSalary" class="vip-label">Base Salary (EGP)</label>
+                    <input asp-for="BaseSalary" type="number" min="0" step="0.01" class="vip-input" required />
+                    <span asp-validation-for="BaseSalary"></span>
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="submit" class="vip-btn vip-btn-primary px-6">Save Trainer</button>
+                <a asp-action="Index" class="vip-btn vip-btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

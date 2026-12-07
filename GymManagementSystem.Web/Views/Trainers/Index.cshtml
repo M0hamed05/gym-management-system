@@ -1,0 +1,124 @@
+@model GymManagementSystem.Web.ViewModels.TrainerIndexViewModel
+@{
+    ViewData["Title"] = "Trainers";
+}
+<div class="space-y-3.5">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">Trainers Management</h1>
+        </div>
+        <a asp-controller="StaffAccounts" asp-action="Create" asp-route-jobTitle="Trainer" class="vip-btn vip-btn-primary">+ Add Trainer</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="vip-alert-success" data-alert>
+            <span>@TempData["Success"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="vip-alert-danger" data-alert>
+            <span>@TempData["Error"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+
+    <div class="vip-card overflow-hidden">
+        @if (Model.Trainers.Count == 0)
+        {
+            <div class="p-10 text-center">
+                <h2 class="text-base font-bold text-neutral-900 dark:text-white">No trainers registered yet</h2>
+                <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Add your first trainer to get started.</p>
+                <div class="mt-4">
+                    <a asp-controller="StaffAccounts" asp-action="Create" asp-route-jobTitle="Trainer" class="vip-btn vip-btn-primary">Add Trainer</a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="vip-table-wrap">
+                <table class="vip-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Contact</th>
+                            <th>Assigned / Allowed</th>
+                            <th>Occupancy</th>
+                            <th>Status</th>
+                            <th>Login Account</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var trainer in Model.Trainers)
+                        {
+                            var percentage = trainer.AllowedMembers > 0
+                                ? (int)Math.Round((double)trainer.CurrentMembers / trainer.AllowedMembers * 100)
+                                : 0;
+                            <tr>
+                                <td class="font-semibold text-neutral-900 dark:text-white">@trainer.FullName</td>
+                                <td>
+                                    <div>@trainer.Phone</div>
+                                    @if (!string.IsNullOrWhiteSpace(trainer.Email))
+                                    {
+                                        <div class="text-xs text-neutral-500 dark:text-neutral-400">@trainer.Email</div>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="font-semibold text-neutral-900 dark:text-white">@trainer.CurrentMembers</span>
+                                    <span class="text-neutral-400">/ @trainer.AllowedMembers</span>
+                                    <div class="text-xs text-neutral-500 dark:text-neutral-400">Max cap: @trainer.MaxMembersCapacity</div>
+                                </td>
+                                <td class="min-w-32">
+                                    <div class="h-2 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+                                        <div class="h-full rounded-full @(percentage >= 100 ? "bg-rose-500" : "bg-emerald-500")"
+                                             style="width: @(Math.Min(percentage, 100))%;"></div>
+                                    </div>
+                                    <span class="mt-1 inline-block text-xs text-neutral-500 dark:text-neutral-400">@percentage%</span>
+                                </td>
+                                <td>
+                                    @if (trainer.IsActive)
+                                    {
+                                        <span class="vip-badge vip-badge-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="vip-badge vip-badge-neutral">Inactive</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(trainer.Email))
+                                    {
+                                        <span class="text-sm text-neutral-700 dark:text-neutral-300">@trainer.Email</span>
+                                        <div class="text-xs text-emerald-600 dark:text-emerald-400">Linked automatically</div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-xs text-rose-600 dark:text-rose-400">No login email</span>
+                                    }
+                                </td>
+                                <td class="text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <a asp-action="Assignments" asp-route-id="@trainer.Id" data-vip-drawer-trigger data-drawer-title="Trainer Members" class="vip-btn-sm vip-btn-outline">Members</a>
+                                        <a asp-action="Edit" asp-route-id="@trainer.Id" data-vip-drawer-trigger data-drawer-title="Edit Trainer" class="vip-btn-sm vip-btn-outline">Edit</a>
+                                        @if (trainer.IsActive)
+                                        {
+                                            <form asp-action="Deactivate" method="post" class="inline"
+                                                  onsubmit="return confirm('Deactivate this trainer?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@trainer.Id" />
+                                                <button class="vip-btn-sm vip-btn-danger-outline" type="submit">Deactivate</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,79 @@
+@model GymManagementSystem.Web.ViewModels.CreateStaffAccountViewModel
+@{
+    ViewData["Title"] = "Create Staff Account";
+}
+<div class="mx-auto max-w-xl">
+    <div class="vip-page-header">
+        <div><h1 class="vip-page-title">Create Staff Account</h1></div>
+    </div>
+    @if (TempData["Success"] != null)
+    {
+        <div class="vip-alert-success" data-alert><span>@TempData["Success"]</span></div>
+    }
+    <div class="vip-card p-6">
+        <form asp-action="Create" method="post" class="space-y-4">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="vip-alert-danger"></div>
+            <div>
+                <label asp-for="FullName" class="vip-label">Full Name</label>
+                <input asp-for="FullName" class="vip-input" required />
+                <span asp-validation-for="FullName"></span>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label asp-for="Phone" class="vip-label">Phone</label>
+                    <input asp-for="Phone" class="vip-input" required />
+                    <span asp-validation-for="Phone"></span>
+                </div>
+                <div>
+                    <label asp-for="Email" class="vip-label">Email / Login</label>
+                    <input asp-for="Email" type="email" class="vip-input" required />
+                    <span asp-validation-for="Email"></span>
+                </div>
+            </div>
+            <div>
+                <label asp-for="Password" class="vip-label">Initial Password</label>
+                <div class="relative">
+                    <input asp-for="Password" id="staffPassword" type="password" class="vip-input pr-10" autocomplete="new-password" required />
+                    <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 transition hover:text-red-600 dark:text-neutral-400 dark:hover:text-red-400" data-toggle-password="staffPassword" aria-label="Show password" title="Show password">
+                        <svg data-eye-show xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        <svg data-eye-hide xmlns="http://www.w3.org/2000/svg" class="hidden h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                        </svg>
+                    </button>
+                </div>
+                <span asp-validation-for="Password"></span>
+            </div>
+            <div>
+                <label asp-for="JobTitle" class="vip-label">Job Title</label>
+                <select asp-for="JobTitle" class="vip-select" required>
+                    <option value="">Select job title</option>
+                    @foreach (var jobTitle in GymManagementSystem.Web.ViewModels.EmployeeJobTitles.All)
+                    {
+                        <option value="@jobTitle">@jobTitle</option>
+                    }
+                </select>
+                <span asp-validation-for="JobTitle"></span>
+            </div>
+            <div>
+                <label asp-for="BaseSalary" class="vip-label">Monthly Base Salary (EGP)</label>
+                <input asp-for="BaseSalary" type="number" min="0" step="0.01" class="vip-input" required />
+                <span asp-validation-for="BaseSalary"></span>
+            </div>
+            <div>
+                <label asp-for="MaxMembersCapacity" class="vip-label">Trainer Maximum Capacity</label>
+                <input asp-for="MaxMembersCapacity" type="number" min="1" class="vip-input" />
+                <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Required only when Job Title is Trainer. Assignment limit remains 80%.</p>
+                <span asp-validation-for="MaxMembersCapacity"></span>
+            </div>
+            <div class="pt-2 flex gap-2">
+                <button type="submit" class="vip-btn vip-btn-primary px-6">Create Staff Account</button>
+                <a asp-controller="ManagerOperations" asp-action="Index" class="vip-btn vip-btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,144 @@
+﻿@model List<GymManagementSystem.Application.DTOs.Products.ProductQnaDto>
+@using GymManagementSystem.Application.DTOs.Products
+@{
+    ViewData["Title"] = "Product Q&A";
+    var products = (ViewBag.Products as IEnumerable<ProductDto> ?? Enumerable.Empty<ProductDto>()).ToList();
+    Guid? selectedProductId = ViewBag.SelectedProductId as Guid?;
+    bool canManage = ViewBag.CanManage is bool b && b;
+    var grouped = Model.GroupBy(x => new { x.ProductId, x.ProductName }).OrderBy(g => g.Key.ProductName).ToList();
+}
+<div class="space-y-4">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">Product Q&A</h1>
+            <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Simple guide for members: common questions and answers for each product. @(canManage ? "Trainers and admins can add and maintain Q&As." : "Read before using a product you bought.")</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null) { <div class="vip-alert-success" data-alert><span>@TempData["Success"]</span><button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button></div> }
+    @if (TempData["Error"] != null) { <div class="vip-alert-danger" data-alert><span>@TempData["Error"]</span><button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button></div> }
+
+    <div class="vip-card p-4">
+        <form method="get" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div class="flex-1">
+                <label class="vip-label">Filter by product</label>
+                <select name="productId" class="vip-select">
+                    <option value="">All products</option>
+                    @foreach (var p in products)
+                    {
+                        <option value="@p.Id" selected="@(selectedProductId == p.Id ? "selected" : null)">@p.Name</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="vip-btn vip-btn-outline">Filter</button>
+            <a asp-action="Index" class="vip-btn vip-btn-outline">Clear</a>
+        </form>
+    </div>
+
+    @if (canManage)
+    {
+        <div class="vip-card overflow-hidden">
+            <div class="vip-card-header"><h2 class="text-base font-bold text-neutral-900 dark:text-white">Add Q&A</h2></div>
+            <div class="p-5">
+                @if (!products.Any())
+                {
+                    <p class="text-sm text-neutral-500 dark:text-neutral-400">No products available. Add a product first.</p>
+                }
+                else
+                {
+                    <form asp-action="Create" method="post" class="space-y-3">
+                        @Html.AntiForgeryToken()
+                        <div>
+                            <label class="vip-label">Product *</label>
+                            <select name="productId" class="vip-select" required>
+                                <option value="">Select product</option>
+                                @foreach (var p in products)
+                                {
+                                    if (selectedProductId == p.Id)
+                                    {
+                                        <option value="@p.Id" selected="selected">@p.Name</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@p.Id">@p.Name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div>
+                            <label class="vip-label">Question *</label>
+                            <input name="question" class="vip-input" maxlength="500" required placeholder="e.g. When should I take this?" />
+                        </div>
+                        <div>
+                            <label class="vip-label">Answer *</label>
+                            <textarea name="answer" class="vip-textarea" rows="3" maxlength="2000" required placeholder="Clear, simple answer for members..."></textarea>
+                        </div>
+                        <button type="submit" class="vip-btn vip-btn-primary">Add Q&A</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+
+    @if (!grouped.Any())
+    {
+        <div class="vip-card p-10 text-center">
+            <p class="font-medium text-neutral-700 dark:text-neutral-200">No product Q&As yet.</p>
+            <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">@(canManage ? "Add the first question and answer above." : "Ask a trainer or reception for product guidance.")</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var group in grouped)
+        {
+            <div class="vip-card overflow-hidden">
+                <div class="vip-card-header flex items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-neutral-900 dark:text-white">@group.Key.ProductName</h2>
+                        <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">@group.Count() Q&A(s)</p>
+                    </div>
+                </div>
+                <div class="divide-y divide-neutral-200 dark:divide-neutral-800">
+                    @foreach (var item in group)
+                    {
+                        <div class="p-5">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-semibold text-neutral-900 dark:text-white">Q: @item.Question</p>
+                                    <p class="mt-2 text-sm text-neutral-700 dark:text-neutral-300 whitespace-pre-line">A: @item.Answer</p>
+                                    <p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">By @item.CreatedByName (@item.CreatedByRole) · @item.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</p>
+                                </div>
+                            </div>
+
+                            @if (canManage)
+                            {
+                                <details class="mt-3">
+                                    <summary class="cursor-pointer text-xs font-medium text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white">Edit / Delete</summary>
+                                    <div class="mt-3 space-y-3 rounded border border-neutral-200 p-3 dark:border-neutral-800">
+                                        <form asp-action="Edit" method="post" class="space-y-2">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="productId" value="@(selectedProductId ?? item.ProductId)" />
+                                            <input name="question" class="vip-input" maxlength="500" value="@item.Question" required />
+                                            <textarea name="answer" class="vip-textarea" rows="3" maxlength="2000" required>@item.Answer</textarea>
+                                            <div class="flex gap-2">
+                                                <button type="submit" class="vip-btn-sm vip-btn-outline">Save</button>
+                                            </div>
+                                        </form>
+                                        <form asp-action="Delete" method="post" onsubmit="return confirm('Delete this Q&A?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="productId" value="@(selectedProductId ?? item.ProductId)" />
+                                            <button type="submit" class="vip-btn-sm vip-btn-danger-outline">Delete</button>
+                                        </form>
+                                    </div>
+                                </details>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>
+

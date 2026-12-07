@@ -1,0 +1,95 @@
+@model List<GymManagementSystem.Application.DTOs.MembershipPlans.MembershipPlanDto>
+@{
+    ViewData["Title"] = "Membership Plans";
+}
+<div class="space-y-3.5">
+    <div class="vip-page-header">
+        <div>
+            <h1 class="vip-page-title">Membership Plans</h1>
+        </div>
+        <a asp-action="Create" data-vip-drawer-trigger data-drawer-title="Create Membership Plan" class="vip-btn vip-btn-primary">+ Create New Plan</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="vip-alert-success" data-alert>
+            <span>@TempData["Success"]</span>
+            <button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" data-dismiss-alert>&times;</button>
+        </div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <div class="vip-card p-10 text-center">
+            <h2 class="text-base font-bold text-neutral-900 dark:text-white">No membership plans yet</h2>
+            <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Create your first membership package to start enrolling members.</p>
+            <div class="mt-4">
+                <a asp-action="Create" data-vip-drawer-trigger data-drawer-title="Create Membership Plan" class="vip-btn vip-btn-primary">Create New Plan</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="vip-card overflow-hidden">
+            <div class="vip-table-wrap">
+                <table class="vip-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Price</th>
+                            <th>Duration</th>
+                            <th>Sessions</th>
+                            <th>Status</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var plan in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="font-semibold text-neutral-900 dark:text-white">@plan.Name</div>
+                                    @if (!string.IsNullOrWhiteSpace(plan.Description))
+                                    {
+                                        <div class="text-xs text-neutral-500 dark:text-neutral-400">@plan.Description</div>
+                                    }
+                                </td>
+                                <td>@plan.Type</td>
+                                <td class="font-semibold text-neutral-900 dark:text-white">
+                                    @plan.Price.ToString("N2") <span class="text-xs font-normal text-neutral-400">EGP</span>
+                                </td>
+                                <td>@(plan.DurationInDays.HasValue ? $"{plan.DurationInDays} days" : "-")</td>
+                                <td>@(plan.TotalSessions?.ToString() ?? "-")</td>
+                                <td>
+                                    @if (plan.IsActive)
+                                    {
+                                        <span class="vip-badge vip-badge-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="vip-badge vip-badge-neutral">Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <a asp-action="Edit" asp-route-id="@plan.Id" data-vip-drawer-trigger data-drawer-title="Edit Membership Plan" class="vip-btn-sm vip-btn-outline">Edit</a>
+                                        @if (plan.IsActive)
+                                        {
+                                            <form asp-action="Deactivate" asp-route-id="@plan.Id"
+                                                  method="post" class="inline"
+                                                  onsubmit="return confirm('Are you sure you want to deactivate this plan?');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="vip-btn-sm vip-btn-danger-outline">Deactivate</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

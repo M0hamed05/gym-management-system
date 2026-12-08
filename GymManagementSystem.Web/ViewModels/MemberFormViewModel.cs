@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using GymManagementSystem.Domain.Enums;
 namespace GymManagementSystem.Web.ViewModels;
 public class MemberFormViewModel
@@ -20,5 +20,8 @@ public class MemberFormViewModel
     [StringLength(500)]
     public string? Address { get; set; }
     [StringLength(50)]
-    public string Barcode { get; set; } = string.Empty;
+    public string? Barcode { get; set; } = string.Empty;
 }
+
+
+

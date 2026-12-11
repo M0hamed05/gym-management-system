@@ -846,7 +846,6 @@
     const db = Store.load();
     const user = Store.getSession();
     const isManager = user?.role === 'GymManager';
-    const canEditMember = isManager || user?.role === 'Receptionist';
     return `
       <div class="space-y-3.5">
         <div class="vip-page-header">
@@ -869,7 +868,7 @@
           </div>
           <div class="vip-table-wrap">
             <table class="vip-table">
-              <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Barcode</th><th>Status</th><th>Registered</th><th class="text-right">Actions</th></tr></thead>
+              <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Barcode</th><th>Status</th><th>Registered</th>${isManager ? '<th class="text-right">Actions</th>' : ''}</tr></thead>
               <tbody>
                 ${db.members.map((m) => `
                   <tr>
@@ -879,12 +878,12 @@
                     <td><code class="rounded bg-neutral-100 px-2 py-0.5 text-xs dark:bg-neutral-800">${esc(m.barcode)}</code></td>
                     <td>${m.isActive ? '<span class="vip-badge vip-badge-success">Active</span>' : '<span class="vip-badge vip-badge-neutral">Inactive</span>'}</td>
                     <td class="whitespace-nowrap">${fmtDate(m.createdAt)}</td>
-                    <td class="text-right whitespace-nowrap">
+                    ${isManager ? `<td class="text-right whitespace-nowrap">
                       <div class="inline-flex items-center gap-1.5">
-                        ${canEditMember ? `<button type="button" data-edit-member="${esc(m.id)}" data-vip-drawer-trigger class="vip-btn-sm vip-btn-outline">Edit</button>` : ''}
-                        ${isManager && m.isActive ? `<button type="button" data-deact-member="${esc(m.id)}" class="vip-btn-sm vip-btn-danger-outline">Deactivate</button>` : ''}
+                        <button type="button" data-edit-member="${esc(m.id)}" data-vip-drawer-trigger class="vip-btn-sm vip-btn-outline">Edit</button>
+                        ${m.isActive ? `<button type="button" data-deact-member="${esc(m.id)}" class="vip-btn-sm vip-btn-danger-outline">Deactivate</button>` : ''}
                       </div>
-                    </td>
+                    </td>` : ''}
                   </tr>`).join('')}
               </tbody>
             </table>

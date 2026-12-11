@@ -1,6 +1,7 @@
 ﻿@model GymManagementSystem.Web.ViewModels.MemberIndexViewModel
 @{
     ViewData["Title"] = "Members";
+    var canManageMembers = User.IsInRole("GymManager");
 }
 <div class="space-y-3.5">
     <div class="vip-page-header">
@@ -55,14 +56,17 @@
                         <th>Barcode</th>
                         <th>Status</th>
                         <th>Registered</th>
-                        <th class="text-right">Actions</th>
+                        @if (canManageMembers)
+                        {
+                            <th class="text-right">Actions</th>
+                        }
                     </tr>
                 </thead>
                 <tbody>
                     @if (Model.Members.Count == 0)
                     {
                         <tr>
-                            <td colspan="8" class="py-10 text-center text-neutral-500 dark:text-neutral-400">
+                            <td colspan="@(canManageMembers ? 8 : 7)" class="py-10 text-center text-neutral-500 dark:text-neutral-400">
                                 No members found.
                             </td>
                         </tr>
@@ -88,18 +92,15 @@
                                     }
                                 </td>
                                 <td class="whitespace-nowrap">@member.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
-                                <td class="text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center gap-1.5">
-                                        @if (User.IsInRole("GymManager") || User.IsInRole("Receptionist"))
-                                        {
+                                @if (canManageMembers)
+                                {
+                                    <td class="text-right whitespace-nowrap">
+                                        <div class="inline-flex items-center gap-1.5">
                                             <a asp-action="Edit"
                                                asp-route-id="@member.Id"
                                                data-vip-drawer-trigger
                                                data-drawer-title="Edit Member"
                                                class="vip-btn-sm vip-btn-outline">Edit</a>
-                                        }
-                                        @if (User.IsInRole("GymManager"))
-                                        {
                                             @if (member.IsActive)
                                             {
                                                 <form asp-action="Deactivate"
@@ -113,9 +114,9 @@
                                                     </button>
                                                 </form>
                                             }
-                                        }
-                                    </div>
-                                </td>
+                                        </div>
+                                    </td>
+                                }
                             </tr>
                         }
                     }
@@ -124,4 +125,8 @@
         </div>
     </div>
 </div>
+
+
+
+
 
